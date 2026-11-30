@@ -28,8 +28,13 @@ public class UserService {
         return null;
     }
 
+    try { WorkflowService.INSTANCE.initialize(); }
+    catch(SQLException ex) {
+        logger.log(Level.SEVERE,"Gagal menyiapkan alur gudang",ex);
+        throw new IllegalStateException("Persiapan database gagal: "+ex.getMessage(),ex);
+    }
     String cleanUsername = username.trim();
-    String query = "SELECT id, username, email,nama_lengkap, role,email, password_hash FROM users WHERE username = ?";
+    String query = "SELECT id, username, email,nama_lengkap, role,email, password_hash FROM users WHERE username = ? AND LOWER(role) IN ('admin','staff','manager') AND NOT EXISTS (SELECT 1 FROM ws_disabled_users d WHERE d.user_id=users.id)";
     
     try (Connection conn = DatabaseConfig.getConnection(); 
          PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -53,6 +58,7 @@ public class UserService {
         }
     } catch (SQLException e) {
         logger.log(Level.SEVERE, "Database error: " + e.getMessage());
+        throw new IllegalStateException("Koneksi database gagal: "+e.getMessage(),e);
     }
     return null;
 }

@@ -4,6 +4,10 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -25,16 +29,34 @@ import java.util.logging.Logger;
 public class DatabaseConfig {
     
     private static final Logger logger = Logger.getLogger(DatabaseConfig.class.getName());
+    private static final Properties FILE_CONFIG = readLocalConfig();
     
     // Database Configuration
     private static final String HOST = "gateway01.ap-southeast-1.prod.aws.tidbcloud.com";
-    private static final int PORT = 4000;
+    private static final int PORT = Integer.parseInt(setting("DB_PORT", "4000"));
     private static final String USERNAME = "2bQGoHWjBnMaSNx.root";
     private static final String PASSWORD = "8SglvCDWsgNdYHaB";
-    private static final String DATABASE = "warehouse";
+    private static final String DATABASE = setting("DB_NAME", "warehouse");
     
-    private static final String URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DATABASE 
-            + "?useSSL=true&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private static final String URL = setting("DB_URL", "jdbc:mysql://" + setting("DB_HOST", HOST) + ":" + PORT + "/" + DATABASE
+            + "?useSSL=true&serverTimezone=Asia/Jakarta&allowPublicKeyRetrieval=true");
+
+    private static Properties readLocalConfig() {
+        Properties config = new Properties();
+        Path file = Path.of(".env");
+        if (Files.isRegularFile(file)) {
+            try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { config.load(reader); }
+            catch (java.io.IOException ex) { logger.warning("Konfigurasi .env tidak dapat dibaca."); }
+        }
+        return config;
+    }
+
+    private static String setting(String name, String fallback) {
+        String value = System.getProperty(name);
+        if (value == null) value = System.getenv(name);
+        if (value == null) value = FILE_CONFIG.getProperty(name);
+        return value == null || value.isBlank() ? fallback : value.trim();
+    }
 
     /** Pool dibuat sekali saat pertama dibutuhkan (lazy), lalu dipakai seluruh aplikasi. */
     private static volatile HikariDataSource dataSource;
@@ -89,8 +111,9 @@ public class DatabaseConfig {
         config.setPoolName("WarehousePool");
         config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setJdbcUrl(URL);
-        config.setUsername(USERNAME);
-        config.setPassword(PASSWORD);
+        config.setUsername(setting("DB_USERNAME", USERNAME));
+        config.setPassword(setting("DB_PASSWORD", PASSWORD));
+        config.setConnectionInitSql("SET time_zone = '+07:00'");
 
         // Aplikasi desktop (1 user): pool kecil sudah cukup.
         config.setMaximumPoolSize(6);

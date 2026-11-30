@@ -30,14 +30,17 @@ public class ContentFrame extends javax.swing.JFrame {
     private BarangPanel menuBarang;
     private UserPanel menuUser;
     private RakPanel menuLokasi;
-    private BarangMasukPanel menuBarangMasuk;
-    private BarangKeluarPanel menuBarangKeluar;
+    private WorkflowPanel menuBarangMasuk;
+    private WorkflowPanel menuBarangKeluar;
+    private MonitoringPanel menuMonitoring;
     private SupplierPanel menuSupplier;
-    private TransferBarangPanel menuTransferBarang;
+    private WorkflowPanel menuTransferBarang;
 
     // 2. CONSTRUCTOR UTAMA
     public ContentFrame() {
                 initComponents();
+                setupMonitoringMenu();
+                WarehouseTheme.install(getContentPane());
 
                 // Panel hanya di-init saat dibutuhkan (lazy loading)
                 // Tidak perlu load semua panel + data sekaligus
@@ -57,7 +60,7 @@ public class ContentFrame extends javax.swing.JFrame {
             LEmail.setText(user.getEmail());
             if (role.equalsIgnoreCase("staff")) { 
                 LMaster.setVisible(false); 
-                SMaster.setVisible(false); 
+
                 btnMUser.setVisible(false); 
                 btnMBarang.setVisible(false); 
                 btnMLokasi.setVisible(false); 
@@ -66,36 +69,35 @@ public class ContentFrame extends javax.swing.JFrame {
                 loadDashboardStaff(); 
             } else if (role.equalsIgnoreCase("manager")) {
                 LMaster.setVisible(false); 
-                SMaster.setVisible(false); 
+
                 btnMUser.setVisible(false); 
                 btnMBarang.setVisible(false); 
                 btnMLokasi.setVisible(false); 
                 btnMSupplier.setVisible(false); 
                   LTransaction.setVisible(false); 
-                  STransaction.setVisible(false);
+
                 btnMBarangMasuk.setVisible(false); 
                 btnMBarangKeluar.setVisible(false); 
                 btnMTransferBarang.setVisible(false);
                
                 loadDashboardManager();
-            } else { 
-                LTransaction.setVisible(false); 
-                btnMBarangMasuk.setVisible(false); 
-                btnMBarangKeluar.setVisible(false); 
-                btnMTransferBarang.setVisible(false);
+            } else if (role.equalsIgnoreCase("admin")) {
+                LTransaction.setVisible(true);
+
+                btnMBarangMasuk.setVisible(true);
+                btnMBarangKeluar.setVisible(true);
+                btnMTransferBarang.setVisible(true);
                
                 loadDashboardAdmin(); // Memuat panel admin
-            } 
+            } else {
+                throw new IllegalStateException("Peran pengguna tidak dikenal. Gunakan Admin, Staff, atau Manager.");
+            }
         } 
     }
       // FUNGSI UNTUK MEMUAT DASHBOARD ADMIN
         private void loadDashboardAdmin() {   
              DashboardAdmin dbAdmin = new DashboardAdmin();
-            javax.swing.JScrollPane sp = new javax.swing.JScrollPane(dbAdmin);
-            sp.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            sp.getVerticalScrollBar().setUnitIncrement(16);
-            sp.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-            panelContent.add(sp, "dashboardAdmin");
+            panelContent.add(dbAdmin, "dashboardAdmin");
             CardLayout cl = (CardLayout) panelContent.getLayout();
             cl.show(panelContent, "dashboardAdmin");        
         }
@@ -103,22 +105,14 @@ public class ContentFrame extends javax.swing.JFrame {
           // FUNGSI UNTUK MEMUAT DASHBOARD MANAGER
         private void loadDashboardManager() {
              DashboardManager dbManager = new DashboardManager();
-            javax.swing.JScrollPane sp = new javax.swing.JScrollPane(dbManager);
-            sp.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            sp.getVerticalScrollBar().setUnitIncrement(16);
-            sp.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-            panelContent.add(sp, "dashboardManager");
+            panelContent.add(dbManager, "dashboardManager");
             CardLayout cl = (CardLayout) panelContent.getLayout();
             cl.show(panelContent, "dashboardManager");
         }
      // FUNGSI UNTUK MEMUAT DASHBOARD STAFF
         private void loadDashboardStaff() {
              DashboardStaff dbStaff = new DashboardStaff();
-            javax.swing.JScrollPane sp = new javax.swing.JScrollPane(dbStaff);
-            sp.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            sp.getVerticalScrollBar().setUnitIncrement(16);
-            sp.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-            panelContent.add(sp, "dashboardStaff");
+            panelContent.add(dbStaff, "dashboardStaff");
             CardLayout cl = (CardLayout) panelContent.getLayout();
             cl.show(panelContent, "dashboardStaff");
         }
@@ -136,269 +130,393 @@ public class ContentFrame extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
+        this.setTitle("Gudangin.aja Desktop \u2014 PT Mandiri Usaha Integritas");
+        this.setDefaultCloseOperation(3);
+        this.setMinimumSize(new java.awt.Dimension(1100, 760));
+        getContentPane().setFont(new java.awt.Font("sansserif", 0, 12));
+        getContentPane().setBackground(new java.awt.Color(214, 217, 223));
+        getContentPane().setForeground(new java.awt.Color(0, 0, 0));
+        getContentPane().setLayout(new java.awt.BorderLayout(0, 0));
         panelNavbar = new javax.swing.JPanel();
+        panelNavbar.setFont(new java.awt.Font("sansserif", 0, 12));
+        panelNavbar.setBackground(new java.awt.Color(30, 41, 59));
+        panelNavbar.setForeground(new java.awt.Color(0, 0, 0));
+        panelNavbar.setPreferredSize(new java.awt.Dimension(200, 64));
+        panelNavbar.setOpaque(true);
+        panelNavbar.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 14, 8, 20));
+        panelNavbar.setLayout(new java.awt.BorderLayout(0, 0));
         jLabel2 = new javax.swing.JLabel();
-        LNamaLengkap = new javax.swing.JLabel();
-        LEmail = new javax.swing.JLabel();
-        panelSidebar = new javax.swing.JPanel();
-        btnMBarang = new javax.swing.JButton();
-        btnMLokasi = new javax.swing.JButton();
-        btnMDashboard = new javax.swing.JButton();
-        btnMUser = new javax.swing.JButton();
-        btnMSupplier = new javax.swing.JButton();
-        btnMBarangMasuk = new javax.swing.JButton();
-        btnMBarangKeluar = new javax.swing.JButton();
-        btnMTransferBarang = new javax.swing.JButton();
-        LMaster = new javax.swing.JLabel();
-        btnLogout = new javax.swing.JButton();
-        LTransaction = new javax.swing.JLabel();
-        STransaction = new javax.swing.JSeparator();
-        SMaster = new javax.swing.JSeparator();
-        jSeparator3 = new javax.swing.JSeparator();
-        panelContent = new javax.swing.JPanel();
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        panelNavbar.setBackground(new java.awt.Color(255, 255, 255));
-        panelNavbar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(220, 220, 220)));
-        panelNavbar.setPreferredSize(new java.awt.Dimension(200, 50));
-
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 17));
         jLabel2.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel2.setFont(new java.awt.Font("Urbanist Black", 1, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(37, 99, 235));
-        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setOpaque(false);
         jLabel2.setText("Gudangin.aja");
-
-        LNamaLengkap.setFont(new java.awt.Font("Urbanist", 1, 12)); // NOI18N
-        LNamaLengkap.setForeground(new java.awt.Color(30, 41, 59));
-        LNamaLengkap.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        LNamaLengkap.setText("Admin1");
-
-        LEmail.setFont(new java.awt.Font("Urbanist", 0, 10)); // NOI18N
-        LEmail.setForeground(new java.awt.Color(100, 116, 139));
-        LEmail.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        jLabel2.setHorizontalAlignment(0);
+        jLabel2.setVerticalAlignment(0);
+        panelNavbar.add(jLabel2, "West");
+        panel2 = new javax.swing.JPanel();
+        panel2.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel2.setBackground(new java.awt.Color(214, 217, 223));
+        panel2.setForeground(new java.awt.Color(0, 0, 0));
+        panel2.setOpaque(false);
+        panel2.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+        LEmail = new javax.swing.JLabel();
+        LEmail.setFont(new java.awt.Font("Urbanist", 0, 10));
+        LEmail.setBackground(new java.awt.Color(214, 217, 223));
+        LEmail.setForeground(new java.awt.Color(203, 213, 225));
+        LEmail.setOpaque(false);
         LEmail.setText("admin1@gmail.com");
-
-        javax.swing.GroupLayout panelNavbarLayout = new javax.swing.GroupLayout(panelNavbar);
-        panelNavbar.setLayout(panelNavbarLayout);
-        panelNavbarLayout.setHorizontalGroup(
-            panelNavbarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelNavbarLayout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 296, Short.MAX_VALUE)
-                .addGroup(panelNavbarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(LEmail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(LNamaLengkap, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(34, 34, 34))
-        );
-        panelNavbarLayout.setVerticalGroup(
-            panelNavbarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelNavbarLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(panelNavbarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelNavbarLayout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addGap(14, 14, 14))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelNavbarLayout.createSequentialGroup()
-                        .addComponent(LNamaLengkap)
-                        .addGap(0, 0, 0)
-                        .addComponent(LEmail)
-                        .addContainerGap(9, Short.MAX_VALUE))))
-        );
-
-        getContentPane().add(panelNavbar, java.awt.BorderLayout.PAGE_START);
-
-        panelSidebar.setBackground(new java.awt.Color(37, 99, 235));
-        panelSidebar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 0, 1, new java.awt.Color(30, 80, 200)));
+        LEmail.setHorizontalAlignment(4);
+        LEmail.setVerticalAlignment(0);
+        panel2.add(LEmail);
+        LNamaLengkap = new javax.swing.JLabel();
+        LNamaLengkap.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        LNamaLengkap.setBackground(new java.awt.Color(214, 217, 223));
+        LNamaLengkap.setForeground(new java.awt.Color(255, 255, 255));
+        LNamaLengkap.setOpaque(false);
+        LNamaLengkap.setText("Admin1");
+        LNamaLengkap.setHorizontalAlignment(4);
+        LNamaLengkap.setVerticalAlignment(0);
+        panel2.add(LNamaLengkap);
+        panelNavbar.add(panel2, "East");
+        getContentPane().add(panelNavbar, "First");
+        panelSidebar = new javax.swing.JPanel();
+        panelSidebar.setFont(new java.awt.Font("sansserif", 0, 12));
+        panelSidebar.setBackground(new java.awt.Color(15, 23, 42));
         panelSidebar.setForeground(new java.awt.Color(255, 255, 255));
-        panelSidebar.setPreferredSize(new java.awt.Dimension(160, 373));
-
-        btnMBarang.setBackground(new java.awt.Color(255, 255, 255));
-        btnMBarang.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMBarang.setForeground(new java.awt.Color(37, 99, 235));
-        btnMBarang.setText("Barang");
-        btnMBarang.setBorderPainted(false);
-        btnMBarang.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMBarang.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMBarang.setMargin(new java.awt.Insets(2, 6, 2, 6));
-        btnMBarang.addActionListener(this::btnMBarangActionPerformed);
-
-        btnMLokasi.setBackground(new java.awt.Color(255, 255, 255));
-        btnMLokasi.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMLokasi.setForeground(new java.awt.Color(37, 99, 235));
-        btnMLokasi.setText("Rak/Lemari");
-        btnMLokasi.setBorderPainted(false);
-        btnMLokasi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMLokasi.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMLokasi.setMargin(new java.awt.Insets(2, 6, 2, 6));
-        btnMLokasi.addActionListener(this::btnMLokasiActionPerformed);
-
-        btnMDashboard.setBackground(new java.awt.Color(255, 255, 255));
-        btnMDashboard.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMDashboard.setForeground(new java.awt.Color(37, 99, 235));
+        panelSidebar.setPreferredSize(new java.awt.Dimension(205, 600));
+        panelSidebar.setOpaque(true);
+        panelSidebar.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 12, 18, 12));
+        panelSidebar.setLayout(new java.awt.GridBagLayout());
+        btnMDashboard = new javax.swing.JButton();
+        btnMDashboard.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMDashboard.setBackground(new java.awt.Color(37, 99, 235));
+        btnMDashboard.setForeground(new java.awt.Color(255, 255, 255));
+        btnMDashboard.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMDashboard.setOpaque(true);
+        btnMDashboard.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
         btnMDashboard.setText("Dashboard");
+        btnMDashboard.setFocusPainted(true);
         btnMDashboard.setBorderPainted(false);
-        btnMDashboard.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMDashboard.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMDashboard.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnMDashboard.setHorizontalAlignment(2);
         btnMDashboard.addActionListener(this::btnMDashboardActionPerformed);
-
-        btnMUser.setBackground(new java.awt.Color(255, 255, 255));
-        btnMUser.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMUser.setForeground(new java.awt.Color(37, 99, 235));
-        btnMUser.setText("User");
-        btnMUser.setBorderPainted(false);
-        btnMUser.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMUser.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMUser.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        java.awt.GridBagConstraints btnMDashboardConstraints = new java.awt.GridBagConstraints();
+        btnMDashboardConstraints.gridx = 0;
+        btnMDashboardConstraints.gridy = 0;
+        btnMDashboardConstraints.gridwidth = 1;
+        btnMDashboardConstraints.gridheight = 1;
+        btnMDashboardConstraints.weightx = 1.0;
+        btnMDashboardConstraints.weighty = 0.0;
+        btnMDashboardConstraints.fill = 2;
+        btnMDashboardConstraints.anchor = 18;
+        btnMDashboardConstraints.ipadx = 0;
+        btnMDashboardConstraints.ipady = 0;
+        btnMDashboardConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMDashboard, btnMDashboardConstraints);
+        LMaster = new javax.swing.JLabel();
+        LMaster.setFont(new java.awt.Font("Segoe UI", 1, 10));
+        LMaster.setBackground(new java.awt.Color(214, 217, 223));
+        LMaster.setForeground(new java.awt.Color(148, 163, 184));
+        LMaster.setOpaque(false);
+        LMaster.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 12, 10, 0));
+        LMaster.setText("DATA MASTER");
+        LMaster.setHorizontalAlignment(10);
+        LMaster.setVerticalAlignment(0);
+        java.awt.GridBagConstraints LMasterConstraints = new java.awt.GridBagConstraints();
+        LMasterConstraints.gridx = 0;
+        LMasterConstraints.gridy = 1;
+        LMasterConstraints.gridwidth = 1;
+        LMasterConstraints.gridheight = 1;
+        LMasterConstraints.weightx = 1.0;
+        LMasterConstraints.weighty = 0.0;
+        LMasterConstraints.fill = 2;
+        LMasterConstraints.anchor = 18;
+        LMasterConstraints.ipadx = 0;
+        LMasterConstraints.ipady = 0;
+        LMasterConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(LMaster, LMasterConstraints);
+        btnMUser = new javax.swing.JButton();
+        btnMUser.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMUser.setBackground(new java.awt.Color(15, 23, 42));
+        btnMUser.setForeground(new java.awt.Color(203, 213, 225));
         btnMUser.setPreferredSize(new java.awt.Dimension(130, 30));
-        btnMUser.addActionListener(this::btnMUserActionPerformed);
-
-        btnMSupplier.setBackground(new java.awt.Color(255, 255, 255));
-        btnMSupplier.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMSupplier.setForeground(new java.awt.Color(37, 99, 235));
-        btnMSupplier.setText("Supplier");
-        btnMSupplier.setBorderPainted(false);
-        btnMSupplier.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMSupplier.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMSupplier.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnMUser.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMUser.setOpaque(true);
+        btnMUser.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMUser.setText("Pengguna");
+        btnMUser.setFocusPainted(true);
+        btnMUser.setBorderPainted(false);
+        btnMUser.setHorizontalAlignment(2);
+        java.awt.GridBagConstraints btnMUserConstraints = new java.awt.GridBagConstraints();
+        btnMUserConstraints.gridx = 0;
+        btnMUserConstraints.gridy = 2;
+        btnMUserConstraints.gridwidth = 1;
+        btnMUserConstraints.gridheight = 1;
+        btnMUserConstraints.weightx = 1.0;
+        btnMUserConstraints.weighty = 0.0;
+        btnMUserConstraints.fill = 2;
+        btnMUserConstraints.anchor = 18;
+        btnMUserConstraints.ipadx = 0;
+        btnMUserConstraints.ipady = 0;
+        btnMUserConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMUser, btnMUserConstraints);
+        btnMBarang = new javax.swing.JButton();
+        btnMBarang.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMBarang.setBackground(new java.awt.Color(15, 23, 42));
+        btnMBarang.setForeground(new java.awt.Color(203, 213, 225));
+        btnMBarang.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMBarang.setOpaque(true);
+        btnMBarang.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMBarang.setText("Barang");
+        btnMBarang.setFocusPainted(true);
+        btnMBarang.setBorderPainted(false);
+        btnMBarang.setHorizontalAlignment(2);
+        btnMBarang.addActionListener(this::btnMBarangActionPerformed);
+        java.awt.GridBagConstraints btnMBarangConstraints = new java.awt.GridBagConstraints();
+        btnMBarangConstraints.gridx = 0;
+        btnMBarangConstraints.gridy = 3;
+        btnMBarangConstraints.gridwidth = 1;
+        btnMBarangConstraints.gridheight = 1;
+        btnMBarangConstraints.weightx = 1.0;
+        btnMBarangConstraints.weighty = 0.0;
+        btnMBarangConstraints.fill = 2;
+        btnMBarangConstraints.anchor = 18;
+        btnMBarangConstraints.ipadx = 0;
+        btnMBarangConstraints.ipady = 0;
+        btnMBarangConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMBarang, btnMBarangConstraints);
+        btnMSupplier = new javax.swing.JButton();
+        btnMSupplier.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMSupplier.setBackground(new java.awt.Color(15, 23, 42));
+        btnMSupplier.setForeground(new java.awt.Color(203, 213, 225));
         btnMSupplier.setPreferredSize(new java.awt.Dimension(130, 30));
+        btnMSupplier.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMSupplier.setOpaque(true);
+        btnMSupplier.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMSupplier.setText("Pemasok");
+        btnMSupplier.setFocusPainted(true);
+        btnMSupplier.setBorderPainted(false);
+        btnMSupplier.setHorizontalAlignment(2);
         btnMSupplier.addActionListener(this::btnMSupplierActionPerformed);
-
-        btnMBarangMasuk.setBackground(new java.awt.Color(255, 255, 255));
-        btnMBarangMasuk.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMBarangMasuk.setForeground(new java.awt.Color(37, 99, 235));
-        btnMBarangMasuk.setText("Barang Masuk");
+        java.awt.GridBagConstraints btnMSupplierConstraints = new java.awt.GridBagConstraints();
+        btnMSupplierConstraints.gridx = 0;
+        btnMSupplierConstraints.gridy = 4;
+        btnMSupplierConstraints.gridwidth = 1;
+        btnMSupplierConstraints.gridheight = 1;
+        btnMSupplierConstraints.weightx = 1.0;
+        btnMSupplierConstraints.weighty = 0.0;
+        btnMSupplierConstraints.fill = 2;
+        btnMSupplierConstraints.anchor = 18;
+        btnMSupplierConstraints.ipadx = 0;
+        btnMSupplierConstraints.ipady = 0;
+        btnMSupplierConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMSupplier, btnMSupplierConstraints);
+        btnMLokasi = new javax.swing.JButton();
+        btnMLokasi.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMLokasi.setBackground(new java.awt.Color(15, 23, 42));
+        btnMLokasi.setForeground(new java.awt.Color(203, 213, 225));
+        btnMLokasi.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMLokasi.setOpaque(true);
+        btnMLokasi.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMLokasi.setText("Rak Penyimpanan");
+        btnMLokasi.setFocusPainted(true);
+        btnMLokasi.setBorderPainted(false);
+        btnMLokasi.setHorizontalAlignment(2);
+        btnMLokasi.addActionListener(this::btnMLokasiActionPerformed);
+        java.awt.GridBagConstraints btnMLokasiConstraints = new java.awt.GridBagConstraints();
+        btnMLokasiConstraints.gridx = 0;
+        btnMLokasiConstraints.gridy = 5;
+        btnMLokasiConstraints.gridwidth = 1;
+        btnMLokasiConstraints.gridheight = 1;
+        btnMLokasiConstraints.weightx = 1.0;
+        btnMLokasiConstraints.weighty = 0.0;
+        btnMLokasiConstraints.fill = 2;
+        btnMLokasiConstraints.anchor = 18;
+        btnMLokasiConstraints.ipadx = 0;
+        btnMLokasiConstraints.ipady = 0;
+        btnMLokasiConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMLokasi, btnMLokasiConstraints);
+        LTransaction = new javax.swing.JLabel();
+        LTransaction.setFont(new java.awt.Font("Segoe UI", 1, 10));
+        LTransaction.setBackground(new java.awt.Color(214, 217, 223));
+        LTransaction.setForeground(new java.awt.Color(148, 163, 184));
+        LTransaction.setOpaque(false);
+        LTransaction.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 12, 10, 0));
+        LTransaction.setText("PENUGASAN GUDANG");
+        LTransaction.setHorizontalAlignment(10);
+        LTransaction.setVerticalAlignment(0);
+        java.awt.GridBagConstraints LTransactionConstraints = new java.awt.GridBagConstraints();
+        LTransactionConstraints.gridx = 0;
+        LTransactionConstraints.gridy = 6;
+        LTransactionConstraints.gridwidth = 1;
+        LTransactionConstraints.gridheight = 1;
+        LTransactionConstraints.weightx = 1.0;
+        LTransactionConstraints.weighty = 0.0;
+        LTransactionConstraints.fill = 2;
+        LTransactionConstraints.anchor = 18;
+        LTransactionConstraints.ipadx = 0;
+        LTransactionConstraints.ipady = 0;
+        LTransactionConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(LTransaction, LTransactionConstraints);
+        btnMBarangMasuk = new javax.swing.JButton();
+        btnMBarangMasuk.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMBarangMasuk.setBackground(new java.awt.Color(15, 23, 42));
+        btnMBarangMasuk.setForeground(new java.awt.Color(203, 213, 225));
+        btnMBarangMasuk.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMBarangMasuk.setOpaque(true);
+        btnMBarangMasuk.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMBarangMasuk.setText("Barang Masuk (SN)");
+        btnMBarangMasuk.setFocusPainted(true);
         btnMBarangMasuk.setBorderPainted(false);
-        btnMBarangMasuk.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMBarangMasuk.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMBarangMasuk.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnMBarangMasuk.setHorizontalAlignment(2);
         btnMBarangMasuk.addActionListener(this::btnMBarangMasukActionPerformed);
-
-        btnMBarangKeluar.setBackground(new java.awt.Color(255, 255, 255));
-        btnMBarangKeluar.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMBarangKeluar.setForeground(new java.awt.Color(37, 99, 235));
-        btnMBarangKeluar.setText("Barang Keluar");
+        java.awt.GridBagConstraints btnMBarangMasukConstraints = new java.awt.GridBagConstraints();
+        btnMBarangMasukConstraints.gridx = 0;
+        btnMBarangMasukConstraints.gridy = 7;
+        btnMBarangMasukConstraints.gridwidth = 1;
+        btnMBarangMasukConstraints.gridheight = 1;
+        btnMBarangMasukConstraints.weightx = 1.0;
+        btnMBarangMasukConstraints.weighty = 0.0;
+        btnMBarangMasukConstraints.fill = 2;
+        btnMBarangMasukConstraints.anchor = 18;
+        btnMBarangMasukConstraints.ipadx = 0;
+        btnMBarangMasukConstraints.ipady = 0;
+        btnMBarangMasukConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMBarangMasuk, btnMBarangMasukConstraints);
+        btnMBarangKeluar = new javax.swing.JButton();
+        btnMBarangKeluar.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMBarangKeluar.setBackground(new java.awt.Color(15, 23, 42));
+        btnMBarangKeluar.setForeground(new java.awt.Color(203, 213, 225));
+        btnMBarangKeluar.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMBarangKeluar.setOpaque(true);
+        btnMBarangKeluar.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMBarangKeluar.setText("Barang Keluar (FIFO)");
+        btnMBarangKeluar.setFocusPainted(true);
         btnMBarangKeluar.setBorderPainted(false);
-        btnMBarangKeluar.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMBarangKeluar.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMBarangKeluar.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnMBarangKeluar.setHorizontalAlignment(2);
         btnMBarangKeluar.addActionListener(this::btnMBarangKeluarActionPerformed);
-
-        btnMTransferBarang.setBackground(new java.awt.Color(255, 255, 255));
-        btnMTransferBarang.setFont(new java.awt.Font("Urbanist", 0, 12)); // NOI18N
-        btnMTransferBarang.setForeground(new java.awt.Color(37, 99, 235));
-        btnMTransferBarang.setText("Transfer Barang");
+        java.awt.GridBagConstraints btnMBarangKeluarConstraints = new java.awt.GridBagConstraints();
+        btnMBarangKeluarConstraints.gridx = 0;
+        btnMBarangKeluarConstraints.gridy = 8;
+        btnMBarangKeluarConstraints.gridwidth = 1;
+        btnMBarangKeluarConstraints.gridheight = 1;
+        btnMBarangKeluarConstraints.weightx = 1.0;
+        btnMBarangKeluarConstraints.weighty = 0.0;
+        btnMBarangKeluarConstraints.fill = 2;
+        btnMBarangKeluarConstraints.anchor = 18;
+        btnMBarangKeluarConstraints.ipadx = 0;
+        btnMBarangKeluarConstraints.ipady = 0;
+        btnMBarangKeluarConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMBarangKeluar, btnMBarangKeluarConstraints);
+        btnMTransferBarang = new javax.swing.JButton();
+        btnMTransferBarang.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnMTransferBarang.setBackground(new java.awt.Color(15, 23, 42));
+        btnMTransferBarang.setForeground(new java.awt.Color(203, 213, 225));
+        btnMTransferBarang.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnMTransferBarang.setOpaque(true);
+        btnMTransferBarang.setBorder(javax.swing.BorderFactory.createEmptyBorder(11, 12, 11, 8));
+        btnMTransferBarang.setText("Transfer Antar Rak");
+        btnMTransferBarang.setFocusPainted(true);
         btnMTransferBarang.setBorderPainted(false);
-        btnMTransferBarang.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnMTransferBarang.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        btnMTransferBarang.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnMTransferBarang.setHorizontalAlignment(2);
         btnMTransferBarang.addActionListener(this::btnMTransferBarangActionPerformed);
-
-        LMaster.setFont(new java.awt.Font("Urbanist", 1, 11)); // NOI18N
-        LMaster.setForeground(new java.awt.Color(191, 219, 254));
-        LMaster.setText("Data Master");
-        LMaster.setEnabled(true);
-
-        btnLogout.setBackground(new java.awt.Color(239, 68, 68));
-        btnLogout.setFont(new java.awt.Font("Urbanist Medium", 1, 12)); // NOI18N
+        java.awt.GridBagConstraints btnMTransferBarangConstraints = new java.awt.GridBagConstraints();
+        btnMTransferBarangConstraints.gridx = 0;
+        btnMTransferBarangConstraints.gridy = 9;
+        btnMTransferBarangConstraints.gridwidth = 1;
+        btnMTransferBarangConstraints.gridheight = 1;
+        btnMTransferBarangConstraints.weightx = 1.0;
+        btnMTransferBarangConstraints.weighty = 0.0;
+        btnMTransferBarangConstraints.fill = 2;
+        btnMTransferBarangConstraints.anchor = 18;
+        btnMTransferBarangConstraints.ipadx = 0;
+        btnMTransferBarangConstraints.ipady = 0;
+        btnMTransferBarangConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnMTransferBarang, btnMTransferBarangConstraints);
+        monitoringButton = new javax.swing.JButton();
+        monitoringButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        monitoringButton.setBackground(new java.awt.Color(15, 23, 42));
+        monitoringButton.setForeground(new java.awt.Color(203, 213, 225));
+        monitoringButton.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        monitoringButton.setOpaque(true);
+        monitoringButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        monitoringButton.setText("Pemantauan & Riwayat");
+        monitoringButton.setFocusPainted(true);
+        monitoringButton.setBorderPainted(true);
+        monitoringButton.setHorizontalAlignment(0);
+        java.awt.GridBagConstraints monitoringButtonConstraints = new java.awt.GridBagConstraints();
+        monitoringButtonConstraints.gridx = 0;
+        monitoringButtonConstraints.gridy = 10;
+        monitoringButtonConstraints.gridwidth = 1;
+        monitoringButtonConstraints.gridheight = 1;
+        monitoringButtonConstraints.weightx = 1.0;
+        monitoringButtonConstraints.weighty = 0.0;
+        monitoringButtonConstraints.fill = 2;
+        monitoringButtonConstraints.anchor = 18;
+        monitoringButtonConstraints.ipadx = 0;
+        monitoringButtonConstraints.ipady = 0;
+        monitoringButtonConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(monitoringButton, monitoringButtonConstraints);
+        panel3 = new javax.swing.JPanel();
+        panel3.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel3.setBackground(new java.awt.Color(214, 217, 223));
+        panel3.setForeground(new java.awt.Color(0, 0, 0));
+        panel3.setPreferredSize(new java.awt.Dimension(0, 0));
+        panel3.setOpaque(false);
+        panel3.setLayout(new java.awt.FlowLayout(1, 5, 5));
+        java.awt.GridBagConstraints panel3Constraints = new java.awt.GridBagConstraints();
+        panel3Constraints.gridx = 0;
+        panel3Constraints.gridy = 11;
+        panel3Constraints.gridwidth = 1;
+        panel3Constraints.gridheight = 1;
+        panel3Constraints.weightx = 0.0;
+        panel3Constraints.weighty = 1.0;
+        panel3Constraints.fill = 1;
+        panel3Constraints.anchor = 10;
+        panel3Constraints.ipadx = 0;
+        panel3Constraints.ipady = 0;
+        panel3Constraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        panelSidebar.add(panel3, panel3Constraints);
+        btnLogout = new javax.swing.JButton();
+        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnLogout.setBackground(new java.awt.Color(190, 18, 60));
         btnLogout.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogout.setMaximumSize(new java.awt.Dimension(2147483647, 40));
+        btnLogout.setOpaque(true);
+        btnLogout.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(190, 18, 60), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
         btnLogout.setText("Logout");
+        btnLogout.setFocusPainted(true);
         btnLogout.setBorderPainted(false);
-        btnLogout.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnLogout.setMargin(new java.awt.Insets(2, 6, 2, 6));
+        btnLogout.setHorizontalAlignment(2);
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
-
-        LTransaction.setFont(new java.awt.Font("Urbanist", 1, 11)); // NOI18N
-        LTransaction.setForeground(new java.awt.Color(191, 219, 254));
-        LTransaction.setText("Logistik");
-        LTransaction.setEnabled(true);
-
-        STransaction.setForeground(new java.awt.Color(59, 130, 246));
-
-        SMaster.setForeground(new java.awt.Color(59, 130, 246));
-
-        jSeparator3.setForeground(new java.awt.Color(59, 130, 246));
-
-        javax.swing.GroupLayout panelSidebarLayout = new javax.swing.GroupLayout(panelSidebar);
-        panelSidebar.setLayout(panelSidebarLayout);
-        panelSidebarLayout.setHorizontalGroup(
-            panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSidebarLayout.createSequentialGroup()
-                .addGroup(panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelSidebarLayout.createSequentialGroup()
-                        .addGap(14, 14, 14)
-                        .addGroup(panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(panelSidebarLayout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(btnMUser, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(btnLogout, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jSeparator3)))
-                    .addGroup(panelSidebarLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addGroup(panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(LMaster, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(btnMTransferBarang, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 122, Short.MAX_VALUE)
-                                .addComponent(btnMBarangKeluar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnMBarangMasuk, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(LTransaction, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(btnMSupplier, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnMBarang, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnMLokasi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnMDashboard, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(STransaction, javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addComponent(SMaster)))))
-                .addGap(14, 14, 14))
-        );
-        panelSidebarLayout.setVerticalGroup(
-            panelSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelSidebarLayout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addComponent(btnMDashboard)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(SMaster, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(LMaster)
-                .addGap(5, 5, 5)
-                .addComponent(btnMUser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMBarang)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMSupplier, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMLokasi, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(STransaction, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(LTransaction)
-                .addGap(5, 5, 5)
-                .addComponent(btnMBarangMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMBarangKeluar, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMTransferBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
-                .addComponent(jSeparator3, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnLogout)
-                .addGap(15, 15, 15))
-        );
-
-        getContentPane().add(panelSidebar, java.awt.BorderLayout.LINE_START);
-
-        panelContent.setBackground(new java.awt.Color(51, 51, 51));
+        java.awt.GridBagConstraints btnLogoutConstraints = new java.awt.GridBagConstraints();
+        btnLogoutConstraints.gridx = 0;
+        btnLogoutConstraints.gridy = 12;
+        btnLogoutConstraints.gridwidth = 1;
+        btnLogoutConstraints.gridheight = 1;
+        btnLogoutConstraints.weightx = 1.0;
+        btnLogoutConstraints.weighty = 0.0;
+        btnLogoutConstraints.fill = 2;
+        btnLogoutConstraints.anchor = 18;
+        btnLogoutConstraints.ipadx = 0;
+        btnLogoutConstraints.ipady = 0;
+        btnLogoutConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
+        panelSidebar.add(btnLogout, btnLogoutConstraints);
+        getContentPane().add(panelSidebar, "Before");
+        panelContent = new javax.swing.JPanel();
+        panelContent.setFont(new java.awt.Font("sansserif", 0, 12));
+        panelContent.setBackground(new java.awt.Color(255, 255, 255));
+        panelContent.setForeground(new java.awt.Color(0, 0, 0));
         panelContent.setPreferredSize(new java.awt.Dimension(400, 211));
-        panelContent.setLayout(new java.awt.CardLayout());
-        getContentPane().add(panelContent, java.awt.BorderLayout.CENTER);
-
+        panelContent.setOpaque(true);
+        panelContent.setLayout(new java.awt.CardLayout(0, 0));
+        getContentPane().add(panelContent, "Center");
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnMLokasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMLokasiActionPerformed
-         if (menuLokasi == null) { menuLokasi = new RakPanel(); panelContent.add(menuLokasi.asScrollable(), "cardLokasi"); }
+         if (!allowRole("admin")) return;
+         if (menuLokasi == null) { menuLokasi = new RakPanel(); panelContent.add(menuLokasi, "cardLokasi"); }
          CardLayout cl = (CardLayout) panelContent.getLayout();
         cl.show(panelContent, "cardLokasi");
          setMenuColor(btnMLokasi);
@@ -441,17 +559,19 @@ public class ContentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMDashboardActionPerformed
 
     private void btnMBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangActionPerformed
-    if (menuBarang == null) { menuBarang = new BarangPanel(); panelContent.add(menuBarang.asScrollable(), "cardBarang"); }
+    if (!allowRole("admin")) return;
+    if (menuBarang == null) { menuBarang = new BarangPanel(); panelContent.add(menuBarang, "cardBarang"); }
     CardLayout cl = (CardLayout) panelContent.getLayout();
         cl.show(panelContent, "cardBarang");
          setMenuColor(btnMBarang); 
     }//GEN-LAST:event_btnMBarangActionPerformed
 
     private void btnMBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangMasukActionPerformed
+        if (!allowRole("admin", "staff")) return;
         if (menuBarangMasuk == null) {
             // Panel baru: constructor sudah memuat semua data (async)
-            menuBarangMasuk = new BarangMasukPanel();
-            panelContent.add(menuBarangMasuk.asScrollable(), "cardBarangMasuk");
+            menuBarangMasuk = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.MASUK);
+            panelContent.add(menuBarangMasuk, "cardBarangMasuk");
         } else {
             // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
             menuBarangMasuk.refresh();
@@ -462,10 +582,11 @@ public class ContentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMBarangMasukActionPerformed
 
     private void btnMBarangKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangKeluarActionPerformed
+        if (!allowRole("admin", "staff")) return;
         if (menuBarangKeluar == null) {
             // Panel baru: constructor sudah memuat semua data (async)
-            menuBarangKeluar = new BarangKeluarPanel();
-            panelContent.add(menuBarangKeluar.asScrollable(), "cardBarangKeluar");
+            menuBarangKeluar = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.KELUAR);
+            panelContent.add(menuBarangKeluar, "cardBarangKeluar");
         } else {
             // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
             menuBarangKeluar.refresh();
@@ -476,10 +597,11 @@ public class ContentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMBarangKeluarActionPerformed
 
     private void btnMTransferBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMTransferBarangActionPerformed
+        if (!allowRole("admin", "staff")) return;
         if (menuTransferBarang == null) {
             // Panel baru: constructor sudah memuat semua data (async)
-            menuTransferBarang = new TransferBarangPanel();
-            panelContent.add(menuTransferBarang.asScrollable(), "cardTransferBarang");
+            menuTransferBarang = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.TRANSFER);
+            panelContent.add(menuTransferBarang, "cardTransferBarang");
         } else {
             // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
             menuTransferBarang.refresh();
@@ -490,10 +612,11 @@ public class ContentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMTransferBarangActionPerformed
 
     private void btnMSupplierActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMSupplierActionPerformed
+        if (!allowRole("admin")) return;
         if (menuSupplier == null) {
             // Panel baru: constructor sudah memuat data (async)
             menuSupplier = new SupplierPanel();
-            panelContent.add(menuSupplier.asScrollable(), "cardSupplier");
+            panelContent.add(menuSupplier, "cardSupplier");
         } else {
             menuSupplier.loadData();
         }
@@ -521,19 +644,36 @@ public class ContentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnMUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMUserActionPerformed
-          if (menuUser == null) { menuUser = new UserPanel(); panelContent.add(menuUser.asScrollable(), "cardUser"); }
+          if (!allowRole("admin")) return;
+          if (menuUser == null) { menuUser = new UserPanel(); panelContent.add(menuUser, "cardUser"); }
           CardLayout cl = (CardLayout) panelContent.getLayout();
           cl.show(panelContent, "cardUser");
          setMenuColor(btnMUser); 
     }//GEN-LAST:event_btnMUserActionPerformed
-private void setMenuColor(JButton activeBtn) {
-    // Sidebar biru, tombol putih. Aktif = biru lebih terang
-    Color warnaNormal = new Color(255, 255, 255);   // Putih
-    Color warnaAktif = new Color(219, 234, 254);    // Biru muda (aktif)
-    Color teksNormal = new Color(37, 99, 235);      // Biru
-    Color teksAktif = new Color(29, 78, 186);       // Biru gelap
+    private boolean allowRole(String... roles) {
+        User user=Session.getUser();
+        if(user!=null)for(String role:roles)if(role.equalsIgnoreCase(user.getRole()))return true;
+        JOptionPane.showMessageDialog(this,"Menu ini tidak tersedia untuk peran Anda.");return false;
+    }
 
-    // Reset semua tombol ke putih
+    private void setupMonitoringMenu() {
+        monitoringButton.addActionListener(e -> {
+            if(!allowRole("admin","staff","manager"))return;
+            if(menuMonitoring==null){menuMonitoring=new MonitoringPanel(Session.getUser());panelContent.add(menuMonitoring,"monitoring");}
+            else menuMonitoring.refresh();
+            ((CardLayout)panelContent.getLayout()).show(panelContent,"monitoring");
+            setMenuColor(monitoringButton);
+        });
+    }
+
+private void setMenuColor(JButton activeBtn) {
+    // Dark navigation with a blue selection, matching the Figma reference.
+    Color warnaNormal = WarehouseTheme.NAV;
+    Color warnaAktif = WarehouseTheme.BLUE;
+    Color teksNormal = new Color(203, 213, 225);
+    Color teksAktif = Color.WHITE;
+
+    // Reset selection before highlighting the current module.
     btnMDashboard.setBackground(warnaNormal);
     btnMDashboard.setForeground(teksNormal);
     
@@ -557,37 +697,41 @@ private void setMenuColor(JButton activeBtn) {
 
     btnMTransferBarang.setBackground(warnaNormal);
     btnMTransferBarang.setForeground(teksNormal);
+    if(monitoringButton!=null){monitoringButton.setBackground(warnaNormal);monitoringButton.setForeground(teksNormal);}
 
     // Set tombol aktif
     activeBtn.setBackground(warnaAktif);
     activeBtn.setForeground(teksAktif);
 }
 
+    /** Runtime styling stays outside the NetBeans generated component block. */
+
+
     /**
      * @param args the command line arguments
      */
   
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel LEmail;
-    private javax.swing.JLabel LMaster;
-    private javax.swing.JLabel LNamaLengkap;
-    private javax.swing.JLabel LTransaction;
-    private javax.swing.JSeparator SMaster;
-    private javax.swing.JSeparator STransaction;
-    private javax.swing.JButton btnLogout;
-    private javax.swing.JButton btnMBarang;
-    private javax.swing.JButton btnMBarangKeluar;
-    private javax.swing.JButton btnMBarangMasuk;
-    private javax.swing.JButton btnMDashboard;
-    private javax.swing.JButton btnMLokasi;
-    private javax.swing.JButton btnMSupplier;
-    private javax.swing.JButton btnMTransferBarang;
-    private javax.swing.JButton btnMUser;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JSeparator jSeparator3;
-    private javax.swing.JPanel panelContent;
     private javax.swing.JPanel panelNavbar;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JPanel panel2;
+    private javax.swing.JLabel LEmail;
+    private javax.swing.JLabel LNamaLengkap;
     private javax.swing.JPanel panelSidebar;
+    private javax.swing.JButton btnMDashboard;
+    private javax.swing.JLabel LMaster;
+    private javax.swing.JButton btnMUser;
+    private javax.swing.JButton btnMBarang;
+    private javax.swing.JButton btnMSupplier;
+    private javax.swing.JButton btnMLokasi;
+    private javax.swing.JLabel LTransaction;
+    private javax.swing.JButton btnMBarangMasuk;
+    private javax.swing.JButton btnMBarangKeluar;
+    private javax.swing.JButton btnMTransferBarang;
+    private javax.swing.JButton monitoringButton;
+    private javax.swing.JPanel panel3;
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JPanel panelContent;
     // End of variables declaration//GEN-END:variables
 
   

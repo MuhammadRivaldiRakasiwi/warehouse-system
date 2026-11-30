@@ -27,11 +27,16 @@ public class SupplierPanel extends javax.swing.JPanel {
     private final java.util.List<Integer> supplierIds = new java.util.ArrayList<>();
 
     /** Creates new form SupplierPanel */
-    public SupplierPanel() {
+    public SupplierPanel() {this(true);}
+    SupplierPanel(boolean load) {
         initComponents();
+        WarehouseTheme.install(this);
+        DesignerSupport.bindMaster(jTable4,formTitleLabel,btnHapus,null);
         setupSearch();
         setupTable();
-        loadData();
+
+        jTextField8.setText("");
+        if(load)loadData();
     }
 
     /**
@@ -56,246 +61,549 @@ public class SupplierPanel extends javax.swing.JPanel {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
-        jLabel24 = new javax.swing.JLabel();
-        label7 = new java.awt.Label();
-        jPanel10 = new javax.swing.JPanel();
-        jLabel30 = new javax.swing.JLabel();
-        label8 = new java.awt.Label();
-        jLabel25 = new javax.swing.JLabel();
+        this.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        this.setBackground(new java.awt.Color(255, 255, 255));
+        this.setForeground(new java.awt.Color(15, 23, 42));
+        this.setOpaque(true);
+        this.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24));
+        this.setLayout(new java.awt.BorderLayout(20, 18));
+        panel2 = new javax.swing.JPanel();
+        panel2.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel2.setBackground(new java.awt.Color(255, 255, 255));
+        panel2.setForeground(new java.awt.Color(0, 0, 0));
+        panel2.setOpaque(true);
+        panel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        panel2.setLayout(new java.awt.BorderLayout(0, 7));
+        label3 = new javax.swing.JLabel();
+        label3.setFont(new java.awt.Font("Segoe UI", 1, 23));
+        label3.setBackground(new java.awt.Color(214, 217, 223));
+        label3.setForeground(new java.awt.Color(15, 23, 42));
+        label3.setOpaque(false);
+        label3.setText("Manajemen Pemasok");
+        label3.setHorizontalAlignment(10);
+        label3.setVerticalAlignment(0);
+        panel2.add(label3, "North");
+        label4 = new javax.swing.JLabel();
+        label4.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label4.setBackground(new java.awt.Color(214, 217, 223));
+        label4.setForeground(new java.awt.Color(100, 116, 139));
+        label4.setOpaque(false);
+        label4.setText("Kelola informasi pemasok dan kontak untuk penerimaan barang.");
+        label4.setHorizontalAlignment(10);
+        label4.setVerticalAlignment(0);
+        panel2.add(label4, "Center");
+        this.add(panel2, "North");
+        panel5 = new javax.swing.JPanel();
+        panel5.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel5.setBackground(new java.awt.Color(214, 217, 223));
+        panel5.setForeground(new java.awt.Color(0, 0, 0));
+        panel5.setOpaque(false);
+        panel5.setLayout(new java.awt.BorderLayout(20, 0));
+        panel6 = new javax.swing.JPanel();
+        panel6.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel6.setBackground(new java.awt.Color(255, 255, 255));
+        panel6.setForeground(new java.awt.Color(0, 0, 0));
+        panel6.setPreferredSize(new java.awt.Dimension(350, 500));
+        panel6.setMinimumSize(new java.awt.Dimension(300, 400));
+        panel6.setOpaque(true);
+        panel6.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel6.setLayout(new java.awt.BorderLayout(12, 16));
+        panel7 = new javax.swing.JPanel();
+        panel7.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel7.setBackground(new java.awt.Color(255, 255, 255));
+        panel7.setForeground(new java.awt.Color(0, 0, 0));
+        panel7.setOpaque(true);
+        panel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel7.setLayout(new java.awt.BorderLayout(0, 7));
+        formTitleLabel = new javax.swing.JLabel();
+        formTitleLabel.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        formTitleLabel.setBackground(new java.awt.Color(214, 217, 223));
+        formTitleLabel.setForeground(new java.awt.Color(15, 23, 42));
+        formTitleLabel.setOpaque(false);
+        formTitleLabel.setText("Tambah data baru");
+        formTitleLabel.setHorizontalAlignment(10);
+        formTitleLabel.setVerticalAlignment(0);
+        panel7.add(formTitleLabel, "North");
+        label10 = new javax.swing.JLabel();
+        label10.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label10.setBackground(new java.awt.Color(214, 217, 223));
+        label10.setForeground(new java.awt.Color(100, 116, 139));
+        label10.setOpaque(false);
+        label10.setText("Isi formulir atau pilih data dari daftar.");
+        label10.setHorizontalAlignment(10);
+        label10.setVerticalAlignment(0);
+        panel7.add(label10, "Center");
+        panel6.add(panel7, "North");
+        scroll11 = new javax.swing.JScrollPane();
+        scroll11.setFont(new java.awt.Font("sansserif", 0, 12));
+        scroll11.setBackground(new java.awt.Color(214, 217, 223));
+        scroll11.setForeground(new java.awt.Color(0, 0, 0));
+        scroll11.setOpaque(false);
+        scroll11.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        scroll11.setHorizontalScrollBarPolicy(31);
+        scroll11.setVerticalScrollBarPolicy(20);
+        panel12 = new javax.swing.JPanel();
+        panel12.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel12.setBackground(new java.awt.Color(255, 255, 255));
+        panel12.setForeground(new java.awt.Color(0, 0, 0));
+        panel12.setOpaque(true);
+        panel12.setLayout(new java.awt.GridBagLayout());
+        label13 = new javax.swing.JLabel();
+        label13.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label13.setBackground(new java.awt.Color(214, 217, 223));
+        label13.setForeground(new java.awt.Color(15, 23, 42));
+        label13.setOpaque(false);
+        label13.setText("Nama pemasok");
+        label13.setHorizontalAlignment(10);
+        label13.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label13Constraints = new java.awt.GridBagConstraints();
+        label13Constraints.gridx = 0;
+        label13Constraints.gridy = 0;
+        label13Constraints.gridwidth = 1;
+        label13Constraints.gridheight = 1;
+        label13Constraints.weightx = 1.0;
+        label13Constraints.weighty = 0.0;
+        label13Constraints.fill = 2;
+        label13Constraints.anchor = 18;
+        label13Constraints.ipadx = 0;
+        label13Constraints.ipady = 0;
+        label13Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel12.add(label13, label13Constraints);
         jTextField4 = new javax.swing.JTextField();
-        jLabel26 = new javax.swing.JLabel();
-        jScrollPane6 = new javax.swing.JScrollPane();
-        jTextArea2 = new javax.swing.JTextArea();
-        jLabel27 = new javax.swing.JLabel();
+        jTextField4.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextField4.setBackground(new java.awt.Color(248, 250, 252));
+        jTextField4.setForeground(new java.awt.Color(15, 23, 42));
+        jTextField4.setPreferredSize(new java.awt.Dimension(270, 36));
+        jTextField4.setOpaque(false);
+        jTextField4.setText("");
+        jTextField4.setEditable(true);
+        jTextField4.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextField4.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextField4.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        jTextField4.setColumns(0);
+        jTextField4.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints jTextField4Constraints = new java.awt.GridBagConstraints();
+        jTextField4Constraints.gridx = 0;
+        jTextField4Constraints.gridy = 1;
+        jTextField4Constraints.gridwidth = 1;
+        jTextField4Constraints.gridheight = 1;
+        jTextField4Constraints.weightx = 1.0;
+        jTextField4Constraints.weighty = 0.0;
+        jTextField4Constraints.fill = 2;
+        jTextField4Constraints.anchor = 18;
+        jTextField4Constraints.ipadx = 0;
+        jTextField4Constraints.ipady = 0;
+        jTextField4Constraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel12.add(jTextField4, jTextField4Constraints);
+        label14 = new javax.swing.JLabel();
+        label14.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label14.setBackground(new java.awt.Color(214, 217, 223));
+        label14.setForeground(new java.awt.Color(15, 23, 42));
+        label14.setOpaque(false);
+        label14.setText("Nomor telepon");
+        label14.setHorizontalAlignment(10);
+        label14.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label14Constraints = new java.awt.GridBagConstraints();
+        label14Constraints.gridx = 0;
+        label14Constraints.gridy = 2;
+        label14Constraints.gridwidth = 1;
+        label14Constraints.gridheight = 1;
+        label14Constraints.weightx = 1.0;
+        label14Constraints.weighty = 0.0;
+        label14Constraints.fill = 2;
+        label14Constraints.anchor = 18;
+        label14Constraints.ipadx = 0;
+        label14Constraints.ipady = 0;
+        label14Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel12.add(label14, label14Constraints);
         jTextField6 = new javax.swing.JTextField();
-        jLabel28 = new javax.swing.JLabel();
+        jTextField6.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextField6.setBackground(new java.awt.Color(248, 250, 252));
+        jTextField6.setForeground(new java.awt.Color(15, 23, 42));
+        jTextField6.setPreferredSize(new java.awt.Dimension(270, 36));
+        jTextField6.setOpaque(false);
+        jTextField6.setText("");
+        jTextField6.setEditable(true);
+        jTextField6.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextField6.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextField6.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        jTextField6.setColumns(0);
+        jTextField6.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints jTextField6Constraints = new java.awt.GridBagConstraints();
+        jTextField6Constraints.gridx = 0;
+        jTextField6Constraints.gridy = 3;
+        jTextField6Constraints.gridwidth = 1;
+        jTextField6Constraints.gridheight = 1;
+        jTextField6Constraints.weightx = 1.0;
+        jTextField6Constraints.weighty = 0.0;
+        jTextField6Constraints.fill = 2;
+        jTextField6Constraints.anchor = 18;
+        jTextField6Constraints.ipadx = 0;
+        jTextField6Constraints.ipady = 0;
+        jTextField6Constraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel12.add(jTextField6, jTextField6Constraints);
+        label15 = new javax.swing.JLabel();
+        label15.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label15.setBackground(new java.awt.Color(214, 217, 223));
+        label15.setForeground(new java.awt.Color(15, 23, 42));
+        label15.setOpaque(false);
+        label15.setText("Email");
+        label15.setHorizontalAlignment(10);
+        label15.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label15Constraints = new java.awt.GridBagConstraints();
+        label15Constraints.gridx = 0;
+        label15Constraints.gridy = 4;
+        label15Constraints.gridwidth = 1;
+        label15Constraints.gridheight = 1;
+        label15Constraints.weightx = 1.0;
+        label15Constraints.weighty = 0.0;
+        label15Constraints.fill = 2;
+        label15Constraints.anchor = 18;
+        label15Constraints.ipadx = 0;
+        label15Constraints.ipady = 0;
+        label15Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel12.add(label15, label15Constraints);
         jTextField10 = new javax.swing.JTextField();
-        jLabel29 = new javax.swing.JLabel();
+        jTextField10.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextField10.setBackground(new java.awt.Color(248, 250, 252));
+        jTextField10.setForeground(new java.awt.Color(15, 23, 42));
+        jTextField10.setPreferredSize(new java.awt.Dimension(270, 36));
+        jTextField10.setOpaque(false);
+        jTextField10.setText("");
+        jTextField10.setEditable(true);
+        jTextField10.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextField10.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextField10.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        jTextField10.setColumns(0);
+        jTextField10.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints jTextField10Constraints = new java.awt.GridBagConstraints();
+        jTextField10Constraints.gridx = 0;
+        jTextField10Constraints.gridy = 5;
+        jTextField10Constraints.gridwidth = 1;
+        jTextField10Constraints.gridheight = 1;
+        jTextField10Constraints.weightx = 1.0;
+        jTextField10Constraints.weighty = 0.0;
+        jTextField10Constraints.fill = 2;
+        jTextField10Constraints.anchor = 18;
+        jTextField10Constraints.ipadx = 0;
+        jTextField10Constraints.ipady = 0;
+        jTextField10Constraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel12.add(jTextField10, jTextField10Constraints);
+        label16 = new javax.swing.JLabel();
+        label16.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label16.setBackground(new java.awt.Color(214, 217, 223));
+        label16.setForeground(new java.awt.Color(15, 23, 42));
+        label16.setOpaque(false);
+        label16.setText("Kontak person");
+        label16.setHorizontalAlignment(10);
+        label16.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label16Constraints = new java.awt.GridBagConstraints();
+        label16Constraints.gridx = 0;
+        label16Constraints.gridy = 6;
+        label16Constraints.gridwidth = 1;
+        label16Constraints.gridheight = 1;
+        label16Constraints.weightx = 1.0;
+        label16Constraints.weighty = 0.0;
+        label16Constraints.fill = 2;
+        label16Constraints.anchor = 18;
+        label16Constraints.ipadx = 0;
+        label16Constraints.ipady = 0;
+        label16Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel12.add(label16, label16Constraints);
         jTextFieldKontak = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
-        btnHapus = new javax.swing.JButton();
-        jSeparator5 = new javax.swing.JSeparator();
-        jLabel23 = new javax.swing.JLabel();
-        label5 = new java.awt.Label();
-        jPanel8 = new javax.swing.JPanel();
-        jTextField8 = new javax.swing.JTextField();
-        jScrollPane5 = new javax.swing.JScrollPane();
-        jTable4 = new javax.swing.JTable();
-        label6 = new java.awt.Label();
-
-        setBackground(new java.awt.Color(244, 245, 246));
-
-        jLabel24.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabel24.setText("Manajemen Suplier");
-
-        label7.setBackground(new java.awt.Color(242, 242, 242));
-        label7.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        label7.setForeground(new java.awt.Color(142, 157, 166));
-        label7.setText("Kelola semua data suplier.");
-
-        jPanel10.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel10.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true),
-                javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel30.setFont(new java.awt.Font("Urbanist", 1, 14)); // NOI18N
-        jLabel30.setText("Informasi Suplier");
-
-        label8.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        label8.setForeground(new java.awt.Color(142, 157, 166));
-        label8.setText("Silahkan isi form berikut untuk menambahkan data suplier, data otomatis masuk ke tabel suplier.");
-
-        jLabel25.setText("Nama Suplier");
-        jTextField4.setForeground(new java.awt.Color(0, 0, 0));
-
-        jLabel26.setText("Alamat");
-        jTextArea2.setColumns(20);
+        jTextFieldKontak.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextFieldKontak.setBackground(new java.awt.Color(248, 250, 252));
+        jTextFieldKontak.setForeground(new java.awt.Color(15, 23, 42));
+        jTextFieldKontak.setPreferredSize(new java.awt.Dimension(270, 36));
+        jTextFieldKontak.setOpaque(false);
+        jTextFieldKontak.setText("");
+        jTextFieldKontak.setEditable(true);
+        jTextFieldKontak.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextFieldKontak.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextFieldKontak.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        jTextFieldKontak.setColumns(0);
+        jTextFieldKontak.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints jTextFieldKontakConstraints = new java.awt.GridBagConstraints();
+        jTextFieldKontakConstraints.gridx = 0;
+        jTextFieldKontakConstraints.gridy = 7;
+        jTextFieldKontakConstraints.gridwidth = 1;
+        jTextFieldKontakConstraints.gridheight = 1;
+        jTextFieldKontakConstraints.weightx = 1.0;
+        jTextFieldKontakConstraints.weighty = 0.0;
+        jTextFieldKontakConstraints.fill = 2;
+        jTextFieldKontakConstraints.anchor = 18;
+        jTextFieldKontakConstraints.ipadx = 0;
+        jTextFieldKontakConstraints.ipady = 0;
+        jTextFieldKontakConstraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel12.add(jTextFieldKontak, jTextFieldKontakConstraints);
+        label17 = new javax.swing.JLabel();
+        label17.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label17.setBackground(new java.awt.Color(214, 217, 223));
+        label17.setForeground(new java.awt.Color(15, 23, 42));
+        label17.setOpaque(false);
+        label17.setText("Alamat");
+        label17.setHorizontalAlignment(10);
+        label17.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label17Constraints = new java.awt.GridBagConstraints();
+        label17Constraints.gridx = 0;
+        label17Constraints.gridy = 8;
+        label17Constraints.gridwidth = 1;
+        label17Constraints.gridheight = 1;
+        label17Constraints.weightx = 1.0;
+        label17Constraints.weighty = 0.0;
+        label17Constraints.fill = 2;
+        label17Constraints.anchor = 18;
+        label17Constraints.ipadx = 0;
+        label17Constraints.ipady = 0;
+        label17Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel12.add(label17, label17Constraints);
+        jScrollPane6 = new javax.swing.JScrollPane();
+        jScrollPane6.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jScrollPane6.setBackground(new java.awt.Color(214, 217, 223));
+        jScrollPane6.setForeground(new java.awt.Color(15, 23, 42));
+        jScrollPane6.setPreferredSize(new java.awt.Dimension(270, 74));
+        jScrollPane6.setOpaque(false);
+        jScrollPane6.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false));
+        jScrollPane6.setHorizontalScrollBarPolicy(30);
+        jScrollPane6.setVerticalScrollBarPolicy(20);
+        jTextArea2 = new javax.swing.JTextArea();
+        jTextArea2.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextArea2.setBackground(new java.awt.Color(248, 250, 252));
+        jTextArea2.setForeground(new java.awt.Color(15, 23, 42));
+        jTextArea2.setOpaque(false);
+        jTextArea2.setText("");
+        jTextArea2.setEditable(true);
+        jTextArea2.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextArea2.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextArea2.setDisabledTextColor(new java.awt.Color(100, 116, 139));
         jTextArea2.setRows(3);
-        jTextArea2.setForeground(new java.awt.Color(0, 0, 0));
+        jTextArea2.setColumns(20);
+        jTextArea2.setLineWrap(false);
+        jTextArea2.setWrapStyleWord(false);
         jScrollPane6.setViewportView(jTextArea2);
-
-        jLabel27.setText("No. Telepon");
-        jTextField6.setForeground(new java.awt.Color(0, 0, 0));
-
-        jLabel28.setText("Email");
-        jTextField10.setForeground(new java.awt.Color(0, 0, 0));
-
-        jLabel29.setText("Kontak Person");
-        jTextFieldKontak.setForeground(new java.awt.Color(0, 0, 0));
-
-        jButton2.setBackground(new java.awt.Color(39, 174, 96));
-        jButton2.setFont(new java.awt.Font("Inter Medium", 0, 12)); // NOI18N
+        java.awt.GridBagConstraints jScrollPane6Constraints = new java.awt.GridBagConstraints();
+        jScrollPane6Constraints.gridx = 0;
+        jScrollPane6Constraints.gridy = 9;
+        jScrollPane6Constraints.gridwidth = 1;
+        jScrollPane6Constraints.gridheight = 1;
+        jScrollPane6Constraints.weightx = 1.0;
+        jScrollPane6Constraints.weighty = 0.0;
+        jScrollPane6Constraints.fill = 2;
+        jScrollPane6Constraints.anchor = 18;
+        jScrollPane6Constraints.ipadx = 0;
+        jScrollPane6Constraints.ipady = 0;
+        jScrollPane6Constraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel12.add(jScrollPane6, jScrollPane6Constraints);
+        panel18 = new javax.swing.JPanel();
+        panel18.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel18.setBackground(new java.awt.Color(255, 255, 255));
+        panel18.setForeground(new java.awt.Color(0, 0, 0));
+        panel18.setPreferredSize(new java.awt.Dimension(0, 0));
+        panel18.setMinimumSize(new java.awt.Dimension(0, 0));
+        panel18.setMaximumSize(new java.awt.Dimension(0, 32767));
+        panel18.setOpaque(false);
+        panel18.setLayout(new java.awt.FlowLayout(0, 0, 0));
+        java.awt.GridBagConstraints panel18Constraints = new java.awt.GridBagConstraints();
+        panel18Constraints.gridx = -1;
+        panel18Constraints.gridy = 10;
+        panel18Constraints.gridwidth = 1;
+        panel18Constraints.gridheight = 1;
+        panel18Constraints.weightx = 0.0;
+        panel18Constraints.weighty = 1.0;
+        panel18Constraints.fill = 0;
+        panel18Constraints.anchor = 10;
+        panel18Constraints.ipadx = 0;
+        panel18Constraints.ipady = 0;
+        panel18Constraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        panel12.add(panel18, panel18Constraints);
+        scroll11.setViewportView(panel12);
+        panel6.add(scroll11, "Center");
+        panel19 = new javax.swing.JPanel();
+        panel19.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel19.setBackground(new java.awt.Color(214, 217, 223));
+        panel19.setForeground(new java.awt.Color(0, 0, 0));
+        panel19.setOpaque(false);
+        panel19.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
+        jButton2 = new javax.swing.JButton();
+        jButton2.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        jButton2.setBackground(new java.awt.Color(37, 99, 235));
         jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Simpan Data");
+        jButton2.setOpaque(true);
+        jButton2.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        jButton2.setText("Simpan data");
+        jButton2.setFocusPainted(true);
         jButton2.setBorderPainted(false);
-        jButton2.setFocusPainted(false);
+        jButton2.setHorizontalAlignment(0);
         jButton2.addActionListener(this::jButton2ActionPerformed);
-
-        jButton5.setBackground(new java.awt.Color(51, 0, 102));
-        jButton5.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
+        panel19.add(jButton2);
+        jButton5 = new javax.swing.JButton();
+        jButton5.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        jButton5.setBackground(new java.awt.Color(30, 41, 59));
         jButton5.setForeground(new java.awt.Color(255, 255, 255));
-        jButton5.setText("Reset");
+        jButton5.setOpaque(true);
+        jButton5.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        jButton5.setText("Data baru / Batal");
+        jButton5.setFocusPainted(true);
         jButton5.setBorderPainted(false);
-        jButton5.setFocusPainted(false);
+        jButton5.setHorizontalAlignment(0);
         jButton5.addActionListener(this::jButton5ActionPerformed);
-
-        btnHapus.setBackground(new java.awt.Color(192, 57, 43));
-        btnHapus.setFont(new java.awt.Font("Inter Medium", 0, 12)); // NOI18N
+        panel19.add(jButton5);
+        btnHapus = new javax.swing.JButton();
+        btnHapus.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnHapus.setBackground(new java.awt.Color(190, 18, 60));
         btnHapus.setForeground(new java.awt.Color(255, 255, 255));
-        btnHapus.setText("Hapus Data");
+        btnHapus.setOpaque(true);
+        btnHapus.setToolTipText("Nonaktifkan data terpilih; riwayat tetap tersimpan.");
+        btnHapus.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(190, 18, 60), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        btnHapus.setText("Nonaktifkan");
+        btnHapus.setFocusPainted(true);
         btnHapus.setBorderPainted(false);
-        btnHapus.setFocusPainted(false);
+        btnHapus.setHorizontalAlignment(0);
         btnHapus.addActionListener(this::btnHapusActionPerformed);
-
-        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
-        jPanel10.setLayout(jPanel10Layout);
-        jPanel10Layout.setHorizontalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel30, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(label8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jLabel25, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jTextField4)
-            .addComponent(jLabel26, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jScrollPane6)
-            .addComponent(jLabel27, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jTextField6)
-            .addComponent(jLabel28, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jTextField10)
-            .addComponent(jLabel29, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jTextFieldKontak)
-            .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(jButton2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jButton5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnHapus)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-        jPanel10Layout.setVerticalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(jLabel30)
-                .addGap(2, 2, 2)
-                .addComponent(label8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(jLabel25)
-                .addGap(4, 4, 4)
-                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel26)
-                .addGap(4, 4, 4)
-                .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 59, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel27)
-                .addGap(4, 4, 4)
-                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel28)
-                .addGap(4, 4, 4)
-                .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel29)
-                .addGap(4, 4, 4)
-                .addComponent(jTextFieldKontak, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
-                    .addComponent(jButton5)
-                    .addComponent(btnHapus)))
-        );
-
-        jLabel23.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabel23.setText("Table Data Supplier");
-
-        label5.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        label5.setForeground(new java.awt.Color(142, 157, 166));
-        label5.setText("List data supplier.");
-
-        jPanel8.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel8.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true),
-                javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jTextField8.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jTextField8.setForeground(new java.awt.Color(0, 0, 0));
-        jTextField8.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        jTextField8.setText("Cari data..");
-        jTextField8.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                new javax.swing.border.LineBorder(new java.awt.Color(225, 228, 231), 1, true),
-                javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10)));
-
-        jTable4.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jTable4.setForeground(new java.awt.Color(0, 0, 0));
-        jTable4.setModel(new javax.swing.table.DefaultTableModel(
-            new Object[][]{},
-            new String[]{"Kode", "Nama Supplier", "No. Telepon", "Email", "Kontak Person", "Alamat"}
-        ));
-        jTable4.setGridColor(new java.awt.Color(225, 228, 231));
-        jTable4.setRowHeight(28);
-        jTable4.setSelectionBackground(new java.awt.Color(184, 207, 229));
-        jTable4.setSelectionForeground(new java.awt.Color(0, 0, 0));
-        jTable4.setShowGrid(true);
+        panel19.add(btnHapus);
+        panel6.add(panel19, "South");
+        panel5.add(panel6, "West");
+        panel20 = new javax.swing.JPanel();
+        panel20.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel20.setBackground(new java.awt.Color(255, 255, 255));
+        panel20.setForeground(new java.awt.Color(0, 0, 0));
+        panel20.setOpaque(true);
+        panel20.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel20.setLayout(new java.awt.BorderLayout(12, 16));
+        panel21 = new javax.swing.JPanel();
+        panel21.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel21.setBackground(new java.awt.Color(255, 255, 255));
+        panel21.setForeground(new java.awt.Color(0, 0, 0));
+        panel21.setOpaque(true);
+        panel21.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel21.setLayout(new java.awt.BorderLayout(0, 7));
+        label22 = new javax.swing.JLabel();
+        label22.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        label22.setBackground(new java.awt.Color(214, 217, 223));
+        label22.setForeground(new java.awt.Color(15, 23, 42));
+        label22.setOpaque(false);
+        label22.setText("Daftar pemasok");
+        label22.setHorizontalAlignment(10);
+        label22.setVerticalAlignment(0);
+        panel21.add(label22, "North");
+        label23 = new javax.swing.JLabel();
+        label23.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label23.setBackground(new java.awt.Color(214, 217, 223));
+        label23.setForeground(new java.awt.Color(100, 116, 139));
+        label23.setOpaque(false);
+        label23.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label23.setHorizontalAlignment(10);
+        label23.setVerticalAlignment(0);
+        panel21.add(label23, "Center");
+        panel20.add(panel21, "North");
+        panel24 = new javax.swing.JPanel();
+        panel24.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel24.setBackground(new java.awt.Color(214, 217, 223));
+        panel24.setForeground(new java.awt.Color(0, 0, 0));
+        panel24.setOpaque(false);
+        panel24.setLayout(new java.awt.BorderLayout(0, 14));
+        panel25 = new javax.swing.JPanel();
+        panel25.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel25.setBackground(new java.awt.Color(214, 217, 223));
+        panel25.setForeground(new java.awt.Color(0, 0, 0));
+        panel25.setOpaque(false);
+        panel25.setLayout(new java.awt.BorderLayout(12, 0));
+        panel26 = new javax.swing.JPanel();
+        panel26.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel26.setBackground(new java.awt.Color(214, 217, 223));
+        panel26.setForeground(new java.awt.Color(0, 0, 0));
+        panel26.setOpaque(false);
+        panel26.setLayout(new java.awt.BorderLayout(8, 0));
+        label27 = new javax.swing.JLabel();
+        label27.setFont(new java.awt.Font("sansserif", 0, 12));
+        label27.setBackground(new java.awt.Color(214, 217, 223));
+        label27.setForeground(new java.awt.Color(0, 0, 0));
+        label27.setOpaque(false);
+        label27.setText("Cari");
+        label27.setHorizontalAlignment(10);
+        label27.setVerticalAlignment(0);
+        panel26.add(label27, "West");
+        jTextField8 = new javax.swing.JTextField();
+        jTextField8.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTextField8.setBackground(new java.awt.Color(248, 250, 252));
+        jTextField8.setForeground(new java.awt.Color(15, 23, 42));
+        jTextField8.setPreferredSize(new java.awt.Dimension(198, 36));
+        jTextField8.setOpaque(false);
+        jTextField8.setToolTipText("Ketik kata kunci untuk menyaring daftar pemasok.");
+        jTextField8.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(225, 228, 231), 1, true), javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+        jTextField8.setText("");
+        jTextField8.setEditable(true);
+        jTextField8.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        jTextField8.setCaretColor(new java.awt.Color(100, 116, 139));
+        jTextField8.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        jTextField8.setColumns(16);
+        jTextField8.setHorizontalAlignment(2);
+        panel26.add(jTextField8, "Center");
+        panel25.add(panel26, "Center");
+        panel24.add(panel25, "North");
+        jScrollPane5 = new javax.swing.JScrollPane();
+        jScrollPane5.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jScrollPane5.setBackground(new java.awt.Color(214, 217, 223));
+        jScrollPane5.setForeground(new java.awt.Color(15, 23, 42));
+        jScrollPane5.setPreferredSize(new java.awt.Dimension(300, 320));
+        jScrollPane5.setMinimumSize(new java.awt.Dimension(150, 120));
+        jScrollPane5.setOpaque(false);
+        jScrollPane5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false));
+        jScrollPane5.setHorizontalScrollBarPolicy(30);
+        jScrollPane5.setVerticalScrollBarPolicy(20);
+        jTable4 = new javax.swing.JTable();
+        jTable4.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTable4.setBackground(new java.awt.Color(255, 255, 255));
+        jTable4.setForeground(new java.awt.Color(15, 23, 42));
+        jTable4.setOpaque(true);
+        jTable4.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"Kode", "Nama Supplier", "No. Telepon", "Email", "Kontak Person", "Alamat"}) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        });
+        jTable4.setRowHeight(40);
+        jTable4.setAutoResizeMode(0);
+        jTable4.setShowVerticalLines(false);
+        jTable4.setShowHorizontalLines(true);
+        jTable4.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        jTable4.setSelectionForeground(new java.awt.Color(15, 23, 42));
+        jTable4.setGridColor(new java.awt.Color(226, 232, 240));
+        jTable4.setFillsViewportHeight(true);
+        jTable4.getColumnModel().getColumn(0).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(0).setPreferredWidth(130);
+        jTable4.getColumnModel().getColumn(0).setResizable(true);
+        jTable4.getColumnModel().getColumn(1).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(1).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(1).setResizable(true);
+        jTable4.getColumnModel().getColumn(2).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(2).setPreferredWidth(130);
+        jTable4.getColumnModel().getColumn(2).setResizable(true);
+        jTable4.getColumnModel().getColumn(3).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(3).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(3).setResizable(true);
+        jTable4.getColumnModel().getColumn(4).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(4).setPreferredWidth(130);
+        jTable4.getColumnModel().getColumn(4).setResizable(true);
+        jTable4.getColumnModel().getColumn(5).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(5).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(5).setResizable(true);
         jScrollPane5.setViewportView(jTable4);
-
-        label6.setFont(new java.awt.Font("Inter", 0, 10)); // NOI18N
-        label6.setForeground(new java.awt.Color(142, 157, 166));
-        label6.setText("Total data supplier.");
-
-        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
-        jPanel8.setLayout(jPanel8Layout);
-        jPanel8Layout.setHorizontalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTextField8)
-            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(label6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        jPanel8Layout.setVerticalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel8Layout.createSequentialGroup()
-                .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(label6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel24, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(label7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jSeparator5)
-                    .addComponent(jLabel23, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(label5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(30, 30, 30))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel24)
-                .addGap(0, 0, 0)
-                .addComponent(label7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15)
-                .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20)
-                .addComponent(jSeparator5, javax.swing.GroupLayout.PREFERRED_SIZE, 2, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15)
-                .addComponent(jLabel23)
-                .addGap(0, 0, 0)
-                .addComponent(label5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(20, Short.MAX_VALUE))
-        );
+        panel24.add(jScrollPane5, "Center");
+        panel20.add(panel24, "Center");
+        panel28 = new javax.swing.JPanel();
+        panel28.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel28.setBackground(new java.awt.Color(214, 217, 223));
+        panel28.setForeground(new java.awt.Color(0, 0, 0));
+        panel28.setOpaque(false);
+        panel28.setLayout(new java.awt.BorderLayout(8, 0));
+        label6 = new java.awt.Label();
+        label6.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        label6.setBackground(new java.awt.Color(255, 255, 255));
+        label6.setForeground(new java.awt.Color(100, 116, 139));
+        label6.setText("Memuat data...");
+        label6.setAlignment(0);
+        panel28.add(label6, "Center");
+        panel20.add(panel28, "South");
+        panel5.add(panel20, "Center");
+        this.add(panel5, "Center");
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -374,29 +682,9 @@ public class SupplierPanel extends javax.swing.JPanel {
             jTable4.getColumnModel().getColumn(i).setPreferredWidth(totalWidth * weights[i] / totalWeight);
         }
 
-        // Force warna teks hitam dengan custom renderer
-        javax.swing.table.DefaultTableCellRenderer cellRenderer = new javax.swing.table.DefaultTableCellRenderer() {
-            @Override
-            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                setForeground(java.awt.Color.BLACK);
-                setBackground(isSelected ? new java.awt.Color(184, 207, 229) : java.awt.Color.WHITE);
-                setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8));
-                return this;
-            }
-        };
-        jTable4.setDefaultRenderer(Object.class, cellRenderer);
-
-        // Set tinggi scrollPane = header + (rowCount × rowHeight) + 2px buffer
-        // sehingga container fit dengan jumlah baris
-        int headerHeight = jTable4.getTableHeader().getPreferredSize().height;
-        int contentHeight = model.getRowCount() * jTable4.getRowHeight();
-        int minHeight = headerHeight + jTable4.getRowHeight();
-        int finalHeight = Math.max(minHeight, headerHeight + contentHeight + 2);
-        jScrollPane5.setPreferredSize(new java.awt.Dimension(0, finalHeight));
-        jPanel8.revalidate();
-        jPanel8.repaint();
+        WarehouseTheme.decorateTable(jTable4);
+        revalidate();
+        repaint();
 
         label6.setText("Total " + model.getRowCount() + " data supplier.");
     }
@@ -418,6 +706,7 @@ public class SupplierPanel extends javax.swing.JPanel {
     }
 
     private void simpanData() {
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
         String nama = jTextField4.getText().trim();
         String alamat = jTextArea2.getText().trim();
         String telepon = jTextField6.getText().trim();
@@ -463,35 +752,26 @@ public class SupplierPanel extends javax.swing.JPanel {
     }
 
     private void hapusData() {
-        if (selectedId == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih data yang ingin dihapus dari tabel terlebih dahulu!");
-            return;
-        }
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Apakah Anda yakin ingin menghapus supplier ini?",
-                "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            try (Connection conn = DatabaseConfig.getConnection()) {
-                String sql = "UPDATE suppliers SET status_aktif = 0, updated_at = NOW() WHERE id = ?";
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ps.setInt(1, selectedId);
-                ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "Data supplier berhasil dihapus!");
-                clearForm();
-            } catch (SQLException e) {
-                JOptionPane.showMessageDialog(this, "Gagal menghapus data: " + e.getMessage());
-            }
-        }
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(selectedId<0){JOptionPane.showMessageDialog(this,"Pilih data dari tabel.");return;}
+        String reason=JOptionPane.showInputDialog(this,"Alasan penghapusan (riwayat tetap disimpan):");
+        if(reason==null)return;
+        final int id=selectedId;
+        var actor=com.mycompany.warehouse.system.service.Session.getUser();
+        UiWorker.run(() -> {com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.deactivateMaster(actor,"suppliers",id,reason);return null;},v -> {
+            clearForm();JOptionPane.showMessageDialog(this,"Data dinonaktifkan dan alasan penghapusan tercatat.");
+        },ex -> JOptionPane.showMessageDialog(this,ex.getMessage()));
     }
 
     private void clearForm() {
+        jTable4.clearSelection();
         jTextField4.setText("");
         jTextArea2.setText("");
         jTextField6.setText("");
         jTextField10.setText("");
         jTextFieldKontak.setText("");
         selectedId = -1;
-        jButton2.setText("Simpan Data");
+        jButton2.setText("Simpan data");
         jTextField4.requestFocus();
         loadData();
     }
@@ -542,9 +822,8 @@ public class SupplierPanel extends javax.swing.JPanel {
     }
 
     private void setupTable() {
-        jTable4.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
+        jTable4.getSelectionModel().addListSelectionListener(evt -> {
+                if(evt.getValueIsAdjusting())return;
                 int viewRow = jTable4.getSelectedRow();
                 if (viewRow < 0) return;
                 int row = jTable4.convertRowIndexToModel(viewRow);
@@ -556,39 +835,50 @@ public class SupplierPanel extends javax.swing.JPanel {
                     jTextField10.setText(String.valueOf(m.getValueAt(row, 3))); // Email
                     jTextFieldKontak.setText(String.valueOf(m.getValueAt(row, 4))); // Kontak Person
                     jTextArea2.setText(String.valueOf(m.getValueAt(row, 5))); // Alamat
-                    jButton2.setText("Update Data");
+                    jButton2.setText("Simpan perubahan");
                 }
-            }
         });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnHapus;
+    private javax.swing.JPanel panel2;
+    private javax.swing.JLabel label3;
+    private javax.swing.JLabel label4;
+    private javax.swing.JPanel panel5;
+    private javax.swing.JPanel panel6;
+    private javax.swing.JPanel panel7;
+    private javax.swing.JLabel formTitleLabel;
+    private javax.swing.JLabel label10;
+    private javax.swing.JScrollPane scroll11;
+    private javax.swing.JPanel panel12;
+    private javax.swing.JLabel label13;
+    private javax.swing.JTextField jTextField4;
+    private javax.swing.JLabel label14;
+    private javax.swing.JTextField jTextField6;
+    private javax.swing.JLabel label15;
+    private javax.swing.JTextField jTextField10;
+    private javax.swing.JLabel label16;
+    private javax.swing.JTextField jTextFieldKontak;
+    private javax.swing.JLabel label17;
+    private javax.swing.JScrollPane jScrollPane6;
+    private javax.swing.JTextArea jTextArea2;
+    private javax.swing.JPanel panel18;
+    private javax.swing.JPanel panel19;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton5;
-    private javax.swing.JLabel jLabel23;
-    private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
-    private javax.swing.JLabel jLabel26;
-    private javax.swing.JLabel jLabel27;
-    private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel29;
-    private javax.swing.JLabel jLabel30;
-    private javax.swing.JPanel jPanel10;
-    private javax.swing.JPanel jPanel8;
-    private javax.swing.JScrollPane jScrollPane5;
-    private javax.swing.JScrollPane jScrollPane6;
-    private javax.swing.JSeparator jSeparator5;
-    private javax.swing.JTable jTable4;
-    private javax.swing.JTextArea jTextArea2;
-    private javax.swing.JTextField jTextField10;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField6;
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JPanel panel20;
+    private javax.swing.JPanel panel21;
+    private javax.swing.JLabel label22;
+    private javax.swing.JLabel label23;
+    private javax.swing.JPanel panel24;
+    private javax.swing.JPanel panel25;
+    private javax.swing.JPanel panel26;
+    private javax.swing.JLabel label27;
     private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextFieldKontak;
-    private java.awt.Label label5;
+    private javax.swing.JScrollPane jScrollPane5;
+    private javax.swing.JTable jTable4;
+    private javax.swing.JPanel panel28;
     private java.awt.Label label6;
-    private java.awt.Label label7;
-    private java.awt.Label label8;
     // End of variables declaration//GEN-END:variables
 }

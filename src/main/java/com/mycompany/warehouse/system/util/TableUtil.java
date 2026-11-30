@@ -20,9 +20,6 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class TableUtil {
 
-    private static final Color PAGE_ACTIVE_BG = new Color(0, 153, 204);
-    private static final Color PAGE_DISABLED_BG = new Color(220, 220, 220);
-    private static final Color PAGE_DISABLED_FG = new Color(120, 120, 120);
 
     private TableUtil() {
     }
@@ -149,16 +146,12 @@ public final class TableUtil {
     }
 
     private static void stylePageButton(JButton button, boolean enabled) {
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
         button.setEnabled(enabled);
-        button.setBackground(enabled ? PAGE_ACTIVE_BG : PAGE_DISABLED_BG);
-        button.setForeground(enabled ? Color.WHITE : PAGE_DISABLED_FG);
     }
 
     /** Teks label halaman, contoh "Page 1 / 3". */
     public static String pageLabel(int page, int totalPages) {
-        return "Page " + page + " / " + Math.max(1, totalPages);
+        return "Halaman " + page + " / " + Math.max(1, totalPages);
     }
 
     /** DocumentListener yang menjalankan aksi setiap isi text field berubah (ketik, hapus, paste). */

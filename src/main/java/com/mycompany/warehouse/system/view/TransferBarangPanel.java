@@ -49,6 +49,7 @@ public class TransferBarangPanel extends javax.swing.JPanel {
     private int requestNomor = 0;
     // Tombol Simpan hanya aktif jika nomor transfer & daftar lokasi sudah siap
     private boolean nomorSiap = false;
+    private boolean saving = false;
     private boolean lokasiSiap = false;
 
 //--------INVENTORY------------
@@ -88,33 +89,13 @@ private int totalPageInventory = 0;
     }
 
     private void updateTombolSimpan() {
-        btnSimpan.setEnabled(nomorSiap && lokasiSiap);
+        btnSimpan.setEnabled(!saving && nomorSiap && lokasiSiap);
     }
 
     /** Membuat nomor transfer berikutnya (async). */
     public void generateNomorTransfer() {
-        final int request = ++requestNomor;
-        nomorSiap = false;
-        updateTombolSimpan();
-        UiWorker.run(
-                () -> TableUtil.count("SELECT COUNT(*) + 1 AS total FROM transfer_transactions"),
-                nomor -> {
-                    if (request != requestNomor) {
-                        return;
-                    }
-                    int tahun = LocalDate.now().getYear();
-                    LNoTransfer.setText(String.format("TRF-%d-%03d", tahun, nomor));
-                    nomorSiap = true;
-                    updateTombolSimpan();
-                },
-                e -> {
-                    if (request != requestNomor) {
-                        return;
-                    }
-                    nomorSiap = true;
-                    updateTombolSimpan();
-                    e.printStackTrace();
-                });
+        LNoTransfer.setText("Otomatis saat disimpan");
+        nomorSiap=true;updateTombolSimpan();
     }
 
     /** Memuat dropdown barang yang stoknya > 0 (async). */
@@ -125,7 +106,7 @@ private int totalPageInventory = 0;
                         SELECT DISTINCT items.id, items.nama_item
                         FROM inventory
                         JOIN items ON inventory.item_id = items.id
-                        WHERE inventory.stok_terkini > 0
+                        WHERE inventory.stok_terkini > 0 AND items.status_aktif=1
                         ORDER BY items.nama_item
                         """,
                         rs -> new Object[]{rs.getInt("id"), rs.getString("nama_item")}),
@@ -160,40 +141,20 @@ private int totalPageInventory = 0;
         updateTombolSimpan();
         UiWorker.run(
                 () -> TableUtil.query("""
-                        SELECT inventory.location_id, inventory.stok_terkini, locations.kode_lokasi
-                        FROM inventory
-                        JOIN locations ON inventory.location_id = locations.id
-                        WHERE inventory.item_id = ?
-                          AND inventory.stok_terkini > 0
-                        """,
-                        rs -> new Object[]{rs.getInt("location_id"), rs.getString("kode_lokasi"),
-                            rs.getInt("stok_terkini")},
-                        itemId),
+                    SELECT l.id,l.kode_lokasi,COALESCE(v.stok_terkini,0) AS stock
+                    FROM locations l LEFT JOIN inventory v ON v.location_id=l.id AND v.item_id=?
+                    WHERE l.status_aktif=1 ORDER BY l.kode_lokasi
+                    """,r -> new Object[]{r.getInt("id"),r.getString("kode_lokasi"),r.getInt("stock")},itemId),
                 rows -> {
-                    if (request != requestLokasi) {
-                        return;
+                    if(request!=requestLokasi)return;
+                    inputLokasiAwal.removeAllItems();inputLokasiTujuan.removeAllItems();locationMap.clear();
+                    for(Object[] r:rows){
+                        String display=r[1]+" (Stok: "+r[2]+")";
+                        locationMap.put(display,(Integer)r[0]);inputLokasiTujuan.addItem(display);
+                        if((Integer)r[2]>0)inputLokasiAwal.addItem(display);
                     }
-                    inputLokasiAwal.removeAllItems();
-                    inputLokasiTujuan.removeAllItems();
-                    locationMap.clear();
-                    for (Object[] r : rows) {
-                        // tampilkan stock
-                        String display = r[1] + " (Stock: " + r[2] + ")";
-                        inputLokasiAwal.addItem(display);
-                        inputLokasiTujuan.addItem(display);
-                        locationMap.put(display, (Integer) r[0]);
-                    }
-                    lokasiSiap = true;
-                    updateTombolSimpan();
-                },
-                e -> {
-                    if (request != requestLokasi) {
-                        return;
-                    }
-                    lokasiSiap = true;
-                    updateTombolSimpan();
-                    e.printStackTrace();
-                });
+                    lokasiSiap=true;updateTombolSimpan();
+                },ex -> {lokasiSiap=false;updateTombolSimpan();JOptionPane.showMessageDialog(this,ex.getMessage());});
     }
 
 private void clearForm() {
@@ -617,355 +578,22 @@ private void clearForm() {
     }//GEN-LAST:event_BNInventoryActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-
-     Connection conn = null;
-
-    try {
-
-        /*
-         ============================
-         AMBIL DATA FORM
-         ============================
-         */
-        String nomorTransfer =
-                LNoTransfer.getText();
-
-        String namaBarang =
-                inputBarang
-                        .getSelectedItem()
-                        .toString();
-
-        String lokasiAwalDisplay =
-                inputLokasiAwal
-                        .getSelectedItem()
-                        .toString();
-
-        String lokasiTujuanDisplay =
-                inputLokasiTujuan
-                        .getSelectedItem()
-                        .toString();
-
-        int itemId =
-                itemMap.get(namaBarang);
-
-        int lokasiAwalId =
-                locationMap.get(lokasiAwalDisplay);
-
-        int lokasiTujuanId =
-                locationMap.get(lokasiTujuanDisplay);
-
-        int qty =
-                Integer.parseInt(
-                        inputQty.getValue().toString()
-                );
-
-        String catatan =
-                inputCatatan.getText();
-
-        /*
-         ============================
-         VALIDASI
-         ============================
-         */
-
-        if (qty <= 0) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Qty tidak boleh kosong / 0"
-            );
-
-            return;
-        }
-
-        if (catatan.trim().isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Catatan tidak boleh kosong"
-            );
-
-            return;
-        }
-
-        if (lokasiAwalId == lokasiTujuanId) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Lokasi awal dan tujuan tidak boleh sama"
-            );
-
-            return;
-        }
-
-        /*
-         ============================
-         KONEKSI DATABASE
-         ============================
-         */
-        conn = DatabaseConfig.getConnection();
-
-        conn.setAutoCommit(false);
-
-        /*
-         ============================
-         CEK STOCK LOKASI AWAL
-         ============================
-         */
-        int stokAwal = 0;
-
-        String sqlCekStock =
-                """
-                SELECT stok_terkini
-                FROM inventory
-                WHERE item_id = ?
-                AND location_id = ?
-                """;
-
-        PreparedStatement psCekStock =
-                conn.prepareStatement(sqlCekStock);
-
-        psCekStock.setInt(1, itemId);
-        psCekStock.setInt(2, lokasiAwalId);
-
-        ResultSet rsStock =
-                psCekStock.executeQuery();
-
-        if (rsStock.next()) {
-
-            stokAwal =
-                    rsStock.getInt("stok_terkini");
-
-        } else {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Stock inventory tidak ditemukan"
-            );
-
-            return;
-        }
-
-        /*
-         ============================
-         VALIDASI STOCK
-         ============================
-         */
-        if (qty > stokAwal) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Qty melebihi stock tersedia"
-            );
-
-            return;
-        }
-
-        /*
-         ============================
-         INSERT TRANSFER
-         ============================
-         */
-        String sqlTransfer =
-                """
-                INSERT INTO transfer_transactions (
-                    nomor_transfer,
-                    item_id,
-                    location_from_id,
-                    location_to_id,
-                    qty,
-                    catatan
-                )
-                VALUES (?, ?, ?, ?, ?, ?)
-                """;
-
-        PreparedStatement psTransfer =
-                conn.prepareStatement(sqlTransfer);
-
-        psTransfer.setString(1, nomorTransfer);
-        psTransfer.setInt(2, itemId);
-        psTransfer.setInt(3, lokasiAwalId);
-        psTransfer.setInt(4, lokasiTujuanId);
-        psTransfer.setInt(5, qty);
-        psTransfer.setString(6, catatan);
-
-        psTransfer.executeUpdate();
-
-        /*
-         ============================
-         KURANGI STOCK LOKASI AWAL
-         ============================
-         */
-        String sqlKurangStock =
-                """
-                UPDATE inventory
-                SET stok_terkini = stok_terkini - ?
-                WHERE item_id = ?
-                AND location_id = ?
-                """;
-
-        PreparedStatement psKurang =
-                conn.prepareStatement(sqlKurangStock);
-
-        psKurang.setInt(1, qty);
-        psKurang.setInt(2, itemId);
-        psKurang.setInt(3, lokasiAwalId);
-
-        psKurang.executeUpdate();
-
-        /*
-         ============================
-         AMBIL STOCK TUJUAN SEBELUM
-         ============================
-         */
-        int stokTujuanSebelum = 0;
-
-        String sqlGetStockTujuan =
-                """
-                SELECT stok_terkini
-                FROM inventory
-                WHERE item_id = ?
-                AND location_id = ?
-                """;
-
-        PreparedStatement psGetStockTujuan =
-                conn.prepareStatement(sqlGetStockTujuan);
-
-        psGetStockTujuan.setInt(1, itemId);
-        psGetStockTujuan.setInt(2, lokasiTujuanId);
-
-        ResultSet rsTujuan =
-                psGetStockTujuan.executeQuery();
-
-        if (rsTujuan.next()) {
-
-            stokTujuanSebelum =
-                    rsTujuan.getInt("stok_terkini");
-        }
-
-        /*
-         ============================
-         TAMBAH STOCK TUJUAN
-         ============================
-         */
-        String sqlTambahStock =
-                """
-                UPDATE inventory
-                SET stok_terkini = stok_terkini + ?
-                WHERE item_id = ?
-                AND location_id = ?
-                """;
-
-        PreparedStatement psTambah =
-                conn.prepareStatement(sqlTambahStock);
-
-        psTambah.setInt(1, qty);
-        psTambah.setInt(2, itemId);
-        psTambah.setInt(3, lokasiTujuanId);
-
-        psTambah.executeUpdate();
-
-        /*
-         ============================
-         STOCK HISTORY AWAL
-         ============================
-         */
-        String sqlHistory =
-                """
-                INSERT INTO stock_history (
-                    jenis_transaksi,
-                    nomor_referensi,
-                    item_id,
-                    location_id,
-                    qty,
-                    stock_sebelum,
-                    stock_sesudah
-                )
-                VALUES (?, ?, ?, ?, ?, ?,?)
-                """;
-
-        PreparedStatement psHistoryAwal =
-                conn.prepareStatement(sqlHistory);
-
-        psHistoryAwal.setString(1, "transfer");
-        psHistoryAwal.setString(2, nomorTransfer);
-        psHistoryAwal.setInt(3, itemId);
-        psHistoryAwal.setInt(4, lokasiAwalId);
-        psHistoryAwal.setInt(5, qty);
-        psHistoryAwal.setInt(6, stokAwal);
-        psHistoryAwal.setInt(7, stokAwal - qty);
-
-        psHistoryAwal.executeUpdate();
-
-        /*
-         ============================
-         STOCK HISTORY TUJUAN
-         ============================
-         */
-        PreparedStatement psHistoryTujuan =
-                conn.prepareStatement(sqlHistory);
-
-        psHistoryTujuan.setString(1, "transfer");
-        psHistoryTujuan.setString(2, nomorTransfer);
-        psHistoryTujuan.setInt(3, itemId);
-        psHistoryTujuan.setInt(4, lokasiTujuanId);
-        psHistoryTujuan.setInt(5, qty);
-        psHistoryTujuan.setInt(6, stokTujuanSebelum);
-        psHistoryTujuan.setInt(7, stokTujuanSebelum + qty);
-
-        psHistoryTujuan.executeUpdate();
-
-        /*
-         ============================
-         COMMIT
-         ============================
-         */
-        conn.commit();
-
-        JOptionPane.showMessageDialog(
-                null,
-                "Transfer barang berhasil"
-        );
-        clearForm(); // termasuk generate ulang nomor transfer
-        // Stok berubah: muat ulang dropdown (teks "Stock: n") dan tabel inventory (async)
-        loadBarangAndLocationFromInventory();
-        loadDataInventory();
-
-    } catch (Exception e) {
-
+        if(saving)return;
         try {
-
-            if (conn != null) {
-
-                conn.rollback();
-            }
-
-        } catch (Exception ex) {
-
-            System.out.println(ex);
-        }
-
-        JOptionPane.showMessageDialog(
-                null,
-                "Error : " + e.getMessage()
-        );
-
-    } finally {
-
-        try {
-
-            if (conn != null) {
-
-                conn.setAutoCommit(true);
-                conn.close();
-            }
-
-        } catch (Exception e) {
-
-            System.out.println(e);
-        }
-    }
-        
+            Integer item=itemMap.get(inputBarang.getSelectedItem());
+            Integer from=locationMap.get(inputLokasiAwal.getSelectedItem());
+            Integer to=locationMap.get(inputLokasiTujuan.getSelectedItem());
+            if(item==null || from==null || to==null)throw new IllegalArgumentException("Pilih barang, rak asal, dan rak tujuan.");
+            inputQty.commitEdit();
+            int qty=((Number)inputQty.getValue()).intValue();
+            String notes=inputCatatan.getText().trim();
+            var actor=com.mycompany.warehouse.system.service.Session.getUser();
+            saving=true;updateTombolSimpan();
+            UiWorker.run(() -> com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.transfer(actor,item,from,to,qty,notes),ref -> {
+                saving=false;clearForm();refresh();
+                JOptionPane.showMessageDialog(this,"Transfer berhasil: "+ref+". Umur batch FIFO tetap mengikuti penerimaan asal.");
+            },ex -> {saving=false;updateTombolSimpan();JOptionPane.showMessageDialog(this,ex.getMessage());});
+        }catch(Exception ex){JOptionPane.showMessageDialog(this,ex.getMessage());}
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void BSearchInventoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BSearchInventoryActionPerformed
