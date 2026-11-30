@@ -247,6 +247,7 @@ public class ContentFrame extends javax.swing.JFrame {
         btnMUser.setFocusPainted(true);
         btnMUser.setBorderPainted(false);
         btnMUser.setHorizontalAlignment(2);
+        btnMUser.addActionListener(this::btnMUserActionPerformed);
         java.awt.GridBagConstraints btnMUserConstraints = new java.awt.GridBagConstraints();
         btnMUserConstraints.gridx = 0;
         btnMUserConstraints.gridy = 2;
