@@ -27,11 +27,16 @@ public class RakPanel extends javax.swing.JPanel {
     private final java.util.List<Integer> locationIds = new java.util.ArrayList<>();
 
     /** Creates new form LocationPanel */
-    public RakPanel() {
+    public RakPanel() {this(true);}
+    RakPanel(boolean load) {
         initComponents();
+        WarehouseTheme.install(this);
+        DesignerSupport.bindMaster(jTable1,formTitleLabel,btnHapus,null);
         setupSearch();
         setupTable();
-        loadData();
+
+        txtSearch.setText("");
+        if(load)loadData();
     }
 
     /**
@@ -56,230 +61,488 @@ public class RakPanel extends javax.swing.JPanel {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
-        jLabel1 = new javax.swing.JLabel();
-        label1 = new java.awt.Label();
-        jPanelForm = new javax.swing.JPanel();
-        jLabelTitle = new javax.swing.JLabel();
-        labelDesc = new java.awt.Label();
-        jLabelZona = new javax.swing.JLabel();
+        this.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        this.setBackground(new java.awt.Color(255, 255, 255));
+        this.setForeground(new java.awt.Color(15, 23, 42));
+        this.setOpaque(true);
+        this.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24));
+        this.setLayout(new java.awt.BorderLayout(20, 18));
+        panel2 = new javax.swing.JPanel();
+        panel2.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel2.setBackground(new java.awt.Color(255, 255, 255));
+        panel2.setForeground(new java.awt.Color(0, 0, 0));
+        panel2.setOpaque(true);
+        panel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        panel2.setLayout(new java.awt.BorderLayout(0, 7));
+        label3 = new javax.swing.JLabel();
+        label3.setFont(new java.awt.Font("Segoe UI", 1, 23));
+        label3.setBackground(new java.awt.Color(214, 217, 223));
+        label3.setForeground(new java.awt.Color(15, 23, 42));
+        label3.setOpaque(false);
+        label3.setText("Manajemen Rak");
+        label3.setHorizontalAlignment(10);
+        label3.setVerticalAlignment(0);
+        panel2.add(label3, "North");
+        label4 = new javax.swing.JLabel();
+        label4.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label4.setBackground(new java.awt.Color(214, 217, 223));
+        label4.setForeground(new java.awt.Color(100, 116, 139));
+        label4.setOpaque(false);
+        label4.setText("Atur zona penyimpanan, posisi rak, dan kapasitas gudang.");
+        label4.setHorizontalAlignment(10);
+        label4.setVerticalAlignment(0);
+        panel2.add(label4, "Center");
+        this.add(panel2, "North");
+        panel5 = new javax.swing.JPanel();
+        panel5.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel5.setBackground(new java.awt.Color(214, 217, 223));
+        panel5.setForeground(new java.awt.Color(0, 0, 0));
+        panel5.setOpaque(false);
+        panel5.setLayout(new java.awt.BorderLayout(20, 0));
+        panel6 = new javax.swing.JPanel();
+        panel6.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel6.setBackground(new java.awt.Color(255, 255, 255));
+        panel6.setForeground(new java.awt.Color(0, 0, 0));
+        panel6.setPreferredSize(new java.awt.Dimension(350, 500));
+        panel6.setMinimumSize(new java.awt.Dimension(300, 400));
+        panel6.setOpaque(true);
+        panel6.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel6.setLayout(new java.awt.BorderLayout(12, 16));
+        panel7 = new javax.swing.JPanel();
+        panel7.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel7.setBackground(new java.awt.Color(255, 255, 255));
+        panel7.setForeground(new java.awt.Color(0, 0, 0));
+        panel7.setOpaque(true);
+        panel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel7.setLayout(new java.awt.BorderLayout(0, 7));
+        formTitleLabel = new javax.swing.JLabel();
+        formTitleLabel.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        formTitleLabel.setBackground(new java.awt.Color(214, 217, 223));
+        formTitleLabel.setForeground(new java.awt.Color(15, 23, 42));
+        formTitleLabel.setOpaque(false);
+        formTitleLabel.setText("Tambah data baru");
+        formTitleLabel.setHorizontalAlignment(10);
+        formTitleLabel.setVerticalAlignment(0);
+        panel7.add(formTitleLabel, "North");
+        label9 = new javax.swing.JLabel();
+        label9.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label9.setBackground(new java.awt.Color(214, 217, 223));
+        label9.setForeground(new java.awt.Color(100, 116, 139));
+        label9.setOpaque(false);
+        label9.setText("Isi formulir atau pilih data dari daftar.");
+        label9.setHorizontalAlignment(10);
+        label9.setVerticalAlignment(0);
+        panel7.add(label9, "Center");
+        panel6.add(panel7, "North");
+        scroll10 = new javax.swing.JScrollPane();
+        scroll10.setFont(new java.awt.Font("sansserif", 0, 12));
+        scroll10.setBackground(new java.awt.Color(214, 217, 223));
+        scroll10.setForeground(new java.awt.Color(0, 0, 0));
+        scroll10.setOpaque(false);
+        scroll10.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        scroll10.setHorizontalScrollBarPolicy(31);
+        scroll10.setVerticalScrollBarPolicy(20);
+        panel11 = new javax.swing.JPanel();
+        panel11.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel11.setBackground(new java.awt.Color(255, 255, 255));
+        panel11.setForeground(new java.awt.Color(0, 0, 0));
+        panel11.setOpaque(true);
+        panel11.setLayout(new java.awt.GridBagLayout());
+        label12 = new javax.swing.JLabel();
+        label12.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label12.setBackground(new java.awt.Color(214, 217, 223));
+        label12.setForeground(new java.awt.Color(15, 23, 42));
+        label12.setOpaque(false);
+        label12.setText("Zona");
+        label12.setHorizontalAlignment(10);
+        label12.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label12Constraints = new java.awt.GridBagConstraints();
+        label12Constraints.gridx = 0;
+        label12Constraints.gridy = 0;
+        label12Constraints.gridwidth = 1;
+        label12Constraints.gridheight = 1;
+        label12Constraints.weightx = 1.0;
+        label12Constraints.weighty = 0.0;
+        label12Constraints.fill = 2;
+        label12Constraints.anchor = 18;
+        label12Constraints.ipadx = 0;
+        label12Constraints.ipady = 0;
+        label12Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel11.add(label12, label12Constraints);
         txtZona = new javax.swing.JTextField();
-        jLabelRak = new javax.swing.JLabel();
+        txtZona.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtZona.setBackground(new java.awt.Color(248, 250, 252));
+        txtZona.setForeground(new java.awt.Color(15, 23, 42));
+        txtZona.setPreferredSize(new java.awt.Dimension(270, 36));
+        txtZona.setOpaque(false);
+        txtZona.setText("");
+        txtZona.setEditable(true);
+        txtZona.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtZona.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtZona.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtZona.setColumns(0);
+        txtZona.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints txtZonaConstraints = new java.awt.GridBagConstraints();
+        txtZonaConstraints.gridx = 0;
+        txtZonaConstraints.gridy = 1;
+        txtZonaConstraints.gridwidth = 1;
+        txtZonaConstraints.gridheight = 1;
+        txtZonaConstraints.weightx = 1.0;
+        txtZonaConstraints.weighty = 0.0;
+        txtZonaConstraints.fill = 2;
+        txtZonaConstraints.anchor = 18;
+        txtZonaConstraints.ipadx = 0;
+        txtZonaConstraints.ipady = 0;
+        txtZonaConstraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel11.add(txtZona, txtZonaConstraints);
+        label13 = new javax.swing.JLabel();
+        label13.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label13.setBackground(new java.awt.Color(214, 217, 223));
+        label13.setForeground(new java.awt.Color(15, 23, 42));
+        label13.setOpaque(false);
+        label13.setText("Rak");
+        label13.setHorizontalAlignment(10);
+        label13.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label13Constraints = new java.awt.GridBagConstraints();
+        label13Constraints.gridx = 0;
+        label13Constraints.gridy = 2;
+        label13Constraints.gridwidth = 1;
+        label13Constraints.gridheight = 1;
+        label13Constraints.weightx = 1.0;
+        label13Constraints.weighty = 0.0;
+        label13Constraints.fill = 2;
+        label13Constraints.anchor = 18;
+        label13Constraints.ipadx = 0;
+        label13Constraints.ipady = 0;
+        label13Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel11.add(label13, label13Constraints);
         txtRak = new javax.swing.JTextField();
-        jLabelLevelRak = new javax.swing.JLabel();
+        txtRak.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtRak.setBackground(new java.awt.Color(248, 250, 252));
+        txtRak.setForeground(new java.awt.Color(15, 23, 42));
+        txtRak.setPreferredSize(new java.awt.Dimension(270, 36));
+        txtRak.setOpaque(false);
+        txtRak.setText("");
+        txtRak.setEditable(true);
+        txtRak.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtRak.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtRak.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtRak.setColumns(0);
+        txtRak.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints txtRakConstraints = new java.awt.GridBagConstraints();
+        txtRakConstraints.gridx = 0;
+        txtRakConstraints.gridy = 3;
+        txtRakConstraints.gridwidth = 1;
+        txtRakConstraints.gridheight = 1;
+        txtRakConstraints.weightx = 1.0;
+        txtRakConstraints.weighty = 0.0;
+        txtRakConstraints.fill = 2;
+        txtRakConstraints.anchor = 18;
+        txtRakConstraints.ipadx = 0;
+        txtRakConstraints.ipady = 0;
+        txtRakConstraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel11.add(txtRak, txtRakConstraints);
+        label14 = new javax.swing.JLabel();
+        label14.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label14.setBackground(new java.awt.Color(214, 217, 223));
+        label14.setForeground(new java.awt.Color(15, 23, 42));
+        label14.setOpaque(false);
+        label14.setText("Level rak");
+        label14.setHorizontalAlignment(10);
+        label14.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label14Constraints = new java.awt.GridBagConstraints();
+        label14Constraints.gridx = 0;
+        label14Constraints.gridy = 4;
+        label14Constraints.gridwidth = 1;
+        label14Constraints.gridheight = 1;
+        label14Constraints.weightx = 1.0;
+        label14Constraints.weighty = 0.0;
+        label14Constraints.fill = 2;
+        label14Constraints.anchor = 18;
+        label14Constraints.ipadx = 0;
+        label14Constraints.ipady = 0;
+        label14Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel11.add(label14, label14Constraints);
         txtLevelRak = new javax.swing.JTextField();
-        jLabelKapasitas = new javax.swing.JLabel();
+        txtLevelRak.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtLevelRak.setBackground(new java.awt.Color(248, 250, 252));
+        txtLevelRak.setForeground(new java.awt.Color(15, 23, 42));
+        txtLevelRak.setPreferredSize(new java.awt.Dimension(270, 36));
+        txtLevelRak.setOpaque(false);
+        txtLevelRak.setText("");
+        txtLevelRak.setEditable(true);
+        txtLevelRak.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtLevelRak.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtLevelRak.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtLevelRak.setColumns(0);
+        txtLevelRak.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints txtLevelRakConstraints = new java.awt.GridBagConstraints();
+        txtLevelRakConstraints.gridx = 0;
+        txtLevelRakConstraints.gridy = 5;
+        txtLevelRakConstraints.gridwidth = 1;
+        txtLevelRakConstraints.gridheight = 1;
+        txtLevelRakConstraints.weightx = 1.0;
+        txtLevelRakConstraints.weighty = 0.0;
+        txtLevelRakConstraints.fill = 2;
+        txtLevelRakConstraints.anchor = 18;
+        txtLevelRakConstraints.ipadx = 0;
+        txtLevelRakConstraints.ipady = 0;
+        txtLevelRakConstraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel11.add(txtLevelRak, txtLevelRakConstraints);
+        label15 = new javax.swing.JLabel();
+        label15.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        label15.setBackground(new java.awt.Color(214, 217, 223));
+        label15.setForeground(new java.awt.Color(15, 23, 42));
+        label15.setOpaque(false);
+        label15.setText("Kapasitas maksimum");
+        label15.setHorizontalAlignment(10);
+        label15.setVerticalAlignment(0);
+        java.awt.GridBagConstraints label15Constraints = new java.awt.GridBagConstraints();
+        label15Constraints.gridx = 0;
+        label15Constraints.gridy = 6;
+        label15Constraints.gridwidth = 1;
+        label15Constraints.gridheight = 1;
+        label15Constraints.weightx = 1.0;
+        label15Constraints.weighty = 0.0;
+        label15Constraints.fill = 2;
+        label15Constraints.anchor = 18;
+        label15Constraints.ipadx = 0;
+        label15Constraints.ipady = 0;
+        label15Constraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        panel11.add(label15, label15Constraints);
         txtKapasitas = new javax.swing.JTextField();
+        txtKapasitas.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtKapasitas.setBackground(new java.awt.Color(248, 250, 252));
+        txtKapasitas.setForeground(new java.awt.Color(15, 23, 42));
+        txtKapasitas.setPreferredSize(new java.awt.Dimension(270, 36));
+        txtKapasitas.setOpaque(false);
+        txtKapasitas.setText("");
+        txtKapasitas.setEditable(true);
+        txtKapasitas.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtKapasitas.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtKapasitas.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtKapasitas.setColumns(0);
+        txtKapasitas.setHorizontalAlignment(10);
+        java.awt.GridBagConstraints txtKapasitasConstraints = new java.awt.GridBagConstraints();
+        txtKapasitasConstraints.gridx = 0;
+        txtKapasitasConstraints.gridy = 7;
+        txtKapasitasConstraints.gridwidth = 1;
+        txtKapasitasConstraints.gridheight = 1;
+        txtKapasitasConstraints.weightx = 1.0;
+        txtKapasitasConstraints.weighty = 0.0;
+        txtKapasitasConstraints.fill = 2;
+        txtKapasitasConstraints.anchor = 18;
+        txtKapasitasConstraints.ipadx = 0;
+        txtKapasitasConstraints.ipady = 0;
+        txtKapasitasConstraints.insets = new java.awt.Insets(0, 0, 14, 0);
+        panel11.add(txtKapasitas, txtKapasitasConstraints);
+        panel16 = new javax.swing.JPanel();
+        panel16.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel16.setBackground(new java.awt.Color(255, 255, 255));
+        panel16.setForeground(new java.awt.Color(0, 0, 0));
+        panel16.setPreferredSize(new java.awt.Dimension(0, 0));
+        panel16.setMinimumSize(new java.awt.Dimension(0, 0));
+        panel16.setMaximumSize(new java.awt.Dimension(0, 32767));
+        panel16.setOpaque(false);
+        panel16.setLayout(new java.awt.FlowLayout(0, 0, 0));
+        java.awt.GridBagConstraints panel16Constraints = new java.awt.GridBagConstraints();
+        panel16Constraints.gridx = -1;
+        panel16Constraints.gridy = 8;
+        panel16Constraints.gridwidth = 1;
+        panel16Constraints.gridheight = 1;
+        panel16Constraints.weightx = 0.0;
+        panel16Constraints.weighty = 1.0;
+        panel16Constraints.fill = 0;
+        panel16Constraints.anchor = 10;
+        panel16Constraints.ipadx = 0;
+        panel16Constraints.ipady = 0;
+        panel16Constraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        panel11.add(panel16, panel16Constraints);
+        scroll10.setViewportView(panel11);
+        panel6.add(scroll10, "Center");
+        panel17 = new javax.swing.JPanel();
+        panel17.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel17.setBackground(new java.awt.Color(214, 217, 223));
+        panel17.setForeground(new java.awt.Color(0, 0, 0));
+        panel17.setOpaque(false);
+        panel17.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
         btnSimpan = new javax.swing.JButton();
-        btnReset = new javax.swing.JButton();
-        btnHapus = new javax.swing.JButton();
-        jSeparator1 = new javax.swing.JSeparator();
-        jLabelTable = new javax.swing.JLabel();
-        labelTableDesc = new java.awt.Label();
-        jPanelTable = new javax.swing.JPanel();
-        txtSearch = new javax.swing.JTextField();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        labelInfo = new java.awt.Label();
-
-        setBackground(new java.awt.Color(244, 245, 246));
-
-        jLabel1.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabel1.setText("Manajemen Rak");
-
-        label1.setBackground(new java.awt.Color(242, 242, 242));
-        label1.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        label1.setForeground(new java.awt.Color(142, 157, 166));
-        label1.setText("Kelola semua data rak gudang.");
-
-        jPanelForm.setBackground(new java.awt.Color(255, 255, 255));
-        jPanelForm.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabelTitle.setFont(new java.awt.Font("Urbanist", 1, 14)); // NOI18N
-        jLabelTitle.setText("Informasi Rak");
-
-        labelDesc.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        labelDesc.setForeground(new java.awt.Color(142, 157, 166));
-        labelDesc.setText("Silahkan isi form berikut untuk menambahkan data rak, data otomatis masuk ke tabel rak.");
-
-        jLabelZona.setText("Zona");
-
-        jLabelRak.setText("Rak");
-
-        jLabelLevelRak.setText("Level Rak");
-
-        jLabelKapasitas.setText("Kapasitas Maksimum");
-
-        btnSimpan.setBackground(new java.awt.Color(39, 174, 96));
-        btnSimpan.setFont(new java.awt.Font("Inter Medium", 0, 12)); // NOI18N
+        btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnSimpan.setBackground(new java.awt.Color(37, 99, 235));
         btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
-        btnSimpan.setText("Simpan Data");
+        btnSimpan.setOpaque(true);
+        btnSimpan.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        btnSimpan.setText("Simpan data");
+        btnSimpan.setFocusPainted(true);
         btnSimpan.setBorderPainted(false);
-        btnSimpan.setFocusPainted(false);
+        btnSimpan.setHorizontalAlignment(0);
         btnSimpan.addActionListener(this::btnSimpanActionPerformed);
-
-        btnReset.setBackground(new java.awt.Color(51, 0, 102));
-        btnReset.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
+        panel17.add(btnSimpan);
+        btnReset = new javax.swing.JButton();
+        btnReset.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnReset.setBackground(new java.awt.Color(30, 41, 59));
         btnReset.setForeground(new java.awt.Color(255, 255, 255));
-        btnReset.setText("Reset");
+        btnReset.setOpaque(true);
+        btnReset.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        btnReset.setText("Data baru / Batal");
+        btnReset.setFocusPainted(true);
         btnReset.setBorderPainted(false);
-        btnReset.setFocusPainted(false);
+        btnReset.setHorizontalAlignment(0);
         btnReset.addActionListener(this::btnResetActionPerformed);
-
-        btnHapus.setBackground(new java.awt.Color(192, 57, 43));
-        btnHapus.setFont(new java.awt.Font("Inter Medium", 0, 12)); // NOI18N
+        panel17.add(btnReset);
+        btnHapus = new javax.swing.JButton();
+        btnHapus.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnHapus.setBackground(new java.awt.Color(190, 18, 60));
         btnHapus.setForeground(new java.awt.Color(255, 255, 255));
-        btnHapus.setText("Hapus Data");
+        btnHapus.setOpaque(true);
+        btnHapus.setToolTipText("Nonaktifkan data terpilih; riwayat tetap tersimpan.");
+        btnHapus.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(190, 18, 60), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        btnHapus.setText("Nonaktifkan");
+        btnHapus.setFocusPainted(true);
         btnHapus.setBorderPainted(false);
-        btnHapus.setFocusPainted(false);
+        btnHapus.setHorizontalAlignment(0);
         btnHapus.addActionListener(this::btnHapusActionPerformed);
-
-        javax.swing.GroupLayout jPanelFormLayout = new javax.swing.GroupLayout(jPanelForm);
-        jPanelForm.setLayout(jPanelFormLayout);
-        jPanelFormLayout.setHorizontalGroup(
-            jPanelFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabelTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(labelDesc, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jLabelZona, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtZona)
-            .addComponent(jLabelRak, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtRak)
-            .addComponent(jLabelLevelRak, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtLevelRak)
-            .addComponent(jLabelKapasitas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtKapasitas)
-            .addGroup(jPanelFormLayout.createSequentialGroup()
-                .addComponent(btnSimpan)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnReset)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnHapus)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-        jPanelFormLayout.setVerticalGroup(
-            jPanelFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanelFormLayout.createSequentialGroup()
-                .addComponent(jLabelTitle)
-                .addGap(2, 2, 2)
-                .addComponent(labelDesc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(jLabelZona)
-                .addGap(4, 4, 4)
-                .addComponent(txtZona, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabelRak)
-                .addGap(4, 4, 4)
-                .addComponent(txtRak, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabelLevelRak)
-                .addGap(4, 4, 4)
-                .addComponent(txtLevelRak, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabelKapasitas)
-                .addGap(4, 4, 4)
-                .addComponent(txtKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(jPanelFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSimpan)
-                    .addComponent(btnReset)
-                    .addComponent(btnHapus)))
-        );
-
-        jLabelTable.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabelTable.setText("Table Data Rak");
-
-        labelTableDesc.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        labelTableDesc.setForeground(new java.awt.Color(142, 157, 166));
-        labelTableDesc.setText("List data rak yang tersedia.");
-
-        jPanelTable.setBackground(new java.awt.Color(255, 255, 255));
-        jPanelTable.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        txtSearch.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        txtSearch.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        txtSearch.setText("Cari data..");
-        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(225, 228, 231), 1, true), javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10)));
-
-        jTable1.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Kode Lokasi", "Zona", "Rak", "Level Rak", "Kapasitas"
-            }
-        ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
-            };
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
+        panel17.add(btnHapus);
+        panel6.add(panel17, "South");
+        panel5.add(panel6, "West");
+        panel18 = new javax.swing.JPanel();
+        panel18.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel18.setBackground(new java.awt.Color(255, 255, 255));
+        panel18.setForeground(new java.awt.Color(0, 0, 0));
+        panel18.setOpaque(true);
+        panel18.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel18.setLayout(new java.awt.BorderLayout(12, 16));
+        panel19 = new javax.swing.JPanel();
+        panel19.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel19.setBackground(new java.awt.Color(255, 255, 255));
+        panel19.setForeground(new java.awt.Color(0, 0, 0));
+        panel19.setOpaque(true);
+        panel19.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel19.setLayout(new java.awt.BorderLayout(0, 7));
+        label20 = new javax.swing.JLabel();
+        label20.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        label20.setBackground(new java.awt.Color(214, 217, 223));
+        label20.setForeground(new java.awt.Color(15, 23, 42));
+        label20.setOpaque(false);
+        label20.setText("Daftar rak");
+        label20.setHorizontalAlignment(10);
+        label20.setVerticalAlignment(0);
+        panel19.add(label20, "North");
+        label21 = new javax.swing.JLabel();
+        label21.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label21.setBackground(new java.awt.Color(214, 217, 223));
+        label21.setForeground(new java.awt.Color(100, 116, 139));
+        label21.setOpaque(false);
+        label21.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label21.setHorizontalAlignment(10);
+        label21.setVerticalAlignment(0);
+        panel19.add(label21, "Center");
+        panel18.add(panel19, "North");
+        panel22 = new javax.swing.JPanel();
+        panel22.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel22.setBackground(new java.awt.Color(214, 217, 223));
+        panel22.setForeground(new java.awt.Color(0, 0, 0));
+        panel22.setOpaque(false);
+        panel22.setLayout(new java.awt.BorderLayout(0, 14));
+        panel23 = new javax.swing.JPanel();
+        panel23.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel23.setBackground(new java.awt.Color(214, 217, 223));
+        panel23.setForeground(new java.awt.Color(0, 0, 0));
+        panel23.setOpaque(false);
+        panel23.setLayout(new java.awt.BorderLayout(12, 0));
+        panel24 = new javax.swing.JPanel();
+        panel24.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel24.setBackground(new java.awt.Color(214, 217, 223));
+        panel24.setForeground(new java.awt.Color(0, 0, 0));
+        panel24.setOpaque(false);
+        panel24.setLayout(new java.awt.BorderLayout(8, 0));
+        label25 = new javax.swing.JLabel();
+        label25.setFont(new java.awt.Font("sansserif", 0, 12));
+        label25.setBackground(new java.awt.Color(214, 217, 223));
+        label25.setForeground(new java.awt.Color(0, 0, 0));
+        label25.setOpaque(false);
+        label25.setText("Cari");
+        label25.setHorizontalAlignment(10);
+        label25.setVerticalAlignment(0);
+        panel24.add(label25, "West");
+        txtSearch = new javax.swing.JTextField();
+        txtSearch.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtSearch.setBackground(new java.awt.Color(248, 250, 252));
+        txtSearch.setForeground(new java.awt.Color(15, 23, 42));
+        txtSearch.setPreferredSize(new java.awt.Dimension(198, 36));
+        txtSearch.setOpaque(false);
+        txtSearch.setToolTipText("Ketik kata kunci untuk menyaring daftar rak.");
+        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(225, 228, 231), 1, true), javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+        txtSearch.setText("");
+        txtSearch.setEditable(true);
+        txtSearch.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtSearch.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtSearch.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtSearch.setColumns(16);
+        txtSearch.setHorizontalAlignment(2);
+        panel24.add(txtSearch, "Center");
+        panel23.add(panel24, "Center");
+        panel22.add(panel23, "North");
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jScrollPane1.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jScrollPane1.setBackground(new java.awt.Color(214, 217, 223));
+        jScrollPane1.setForeground(new java.awt.Color(15, 23, 42));
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(300, 320));
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(150, 120));
+        jScrollPane1.setOpaque(false);
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false));
+        jScrollPane1.setHorizontalScrollBarPolicy(30);
+        jScrollPane1.setVerticalScrollBarPolicy(20);
+        jTable1 = new javax.swing.JTable();
+        jTable1.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        jTable1.setBackground(new java.awt.Color(255, 255, 255));
+        jTable1.setForeground(new java.awt.Color(15, 23, 42));
+        jTable1.setOpaque(true);
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"Kode Lokasi", "Zona", "Rak", "Level Rak", "Kapasitas"}) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
         });
-        jTable1.setGridColor(new java.awt.Color(225, 228, 231));
-        jTable1.setRowHeight(28);
-        jTable1.setSelectionBackground(new java.awt.Color(184, 207, 229));
-        jTable1.setShowGrid(true);
+        jTable1.setRowHeight(40);
+        jTable1.setAutoResizeMode(0);
+        jTable1.setShowVerticalLines(false);
+        jTable1.setShowHorizontalLines(true);
+        jTable1.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        jTable1.setSelectionForeground(new java.awt.Color(15, 23, 42));
+        jTable1.setGridColor(new java.awt.Color(226, 232, 240));
+        jTable1.setFillsViewportHeight(true);
+        jTable1.getColumnModel().getColumn(0).setMinWidth(15);
+        jTable1.getColumnModel().getColumn(0).setPreferredWidth(130);
+        jTable1.getColumnModel().getColumn(0).setResizable(true);
+        jTable1.getColumnModel().getColumn(1).setMinWidth(15);
+        jTable1.getColumnModel().getColumn(1).setPreferredWidth(130);
+        jTable1.getColumnModel().getColumn(1).setResizable(true);
+        jTable1.getColumnModel().getColumn(2).setMinWidth(15);
+        jTable1.getColumnModel().getColumn(2).setPreferredWidth(130);
+        jTable1.getColumnModel().getColumn(2).setResizable(true);
+        jTable1.getColumnModel().getColumn(3).setMinWidth(15);
+        jTable1.getColumnModel().getColumn(3).setPreferredWidth(130);
+        jTable1.getColumnModel().getColumn(3).setResizable(true);
+        jTable1.getColumnModel().getColumn(4).setMinWidth(15);
+        jTable1.getColumnModel().getColumn(4).setPreferredWidth(130);
+        jTable1.getColumnModel().getColumn(4).setResizable(true);
         jScrollPane1.setViewportView(jTable1);
-
-        labelInfo.setFont(new java.awt.Font("Inter", 0, 10)); // NOI18N
-        labelInfo.setForeground(new java.awt.Color(142, 157, 166));
-        labelInfo.setText("Total data rak.");
-
-        javax.swing.GroupLayout jPanelTableLayout = new javax.swing.GroupLayout(jPanelTable);
-        jPanelTable.setLayout(jPanelTableLayout);
-        jPanelTableLayout.setHorizontalGroup(
-            jPanelTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(txtSearch)
-            .addComponent(jScrollPane1)
-            .addComponent(labelInfo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        jPanelTableLayout.setVerticalGroup(
-            jPanelTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanelTableLayout.createSequentialGroup()
-                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(label1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanelForm, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jSeparator1)
-                    .addComponent(jLabelTable, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(labelTableDesc, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanelTable, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(30, 30, 30))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel1)
-                .addGap(0, 0, 0)
-                .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15)
-                .addComponent(jPanelForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20)
-                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 2, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15)
-                .addComponent(jLabelTable)
-                .addGap(0, 0, 0)
-                .addComponent(labelTableDesc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(jPanelTable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(20, Short.MAX_VALUE))
-        );
+        panel22.add(jScrollPane1, "Center");
+        panel18.add(panel22, "Center");
+        panel26 = new javax.swing.JPanel();
+        panel26.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel26.setBackground(new java.awt.Color(214, 217, 223));
+        panel26.setForeground(new java.awt.Color(0, 0, 0));
+        panel26.setOpaque(false);
+        panel26.setLayout(new java.awt.BorderLayout(8, 0));
+        labelInfo = new java.awt.Label();
+        labelInfo.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        labelInfo.setBackground(new java.awt.Color(255, 255, 255));
+        labelInfo.setForeground(new java.awt.Color(100, 116, 139));
+        labelInfo.setText("Memuat data...");
+        labelInfo.setAlignment(0);
+        panel26.add(labelInfo, "Center");
+        panel18.add(panel26, "South");
+        panel5.add(panel18, "Center");
+        this.add(panel5, "Center");
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
@@ -348,28 +611,9 @@ public class RakPanel extends javax.swing.JPanel {
 
         jTable1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
 
-        // Force warna teks hitam dengan custom renderer
-        javax.swing.table.DefaultTableCellRenderer cellRenderer = new javax.swing.table.DefaultTableCellRenderer() {
-            @Override
-            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                setForeground(java.awt.Color.BLACK);
-                setBackground(isSelected ? new java.awt.Color(184, 207, 229) : java.awt.Color.WHITE);
-                setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8));
-                return this;
-            }
-        };
-        jTable1.setDefaultRenderer(Object.class, cellRenderer);
-
-        // Set tinggi scrollPane = header + (rowCount × rowHeight) + 2px buffer
-        int headerHeight = jTable1.getTableHeader().getPreferredSize().height;
-        int contentHeight = model.getRowCount() * jTable1.getRowHeight();
-        int minHeight = headerHeight + jTable1.getRowHeight();
-        int finalHeight = Math.max(minHeight, headerHeight + contentHeight + 2);
-        jScrollPane1.setPreferredSize(new java.awt.Dimension(0, finalHeight));
-        jPanelTable.revalidate();
-        jPanelTable.repaint();
+        WarehouseTheme.decorateTable(jTable1);
+        revalidate();
+        repaint();
 
         labelInfo.setText("Total " + model.getRowCount() + " data lokasi.");
     }
@@ -383,6 +627,7 @@ public class RakPanel extends javax.swing.JPanel {
     }
 
     private void simpanData() {
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
         String zona = txtZona.getText().trim();
         String rak = txtRak.getText().trim();
         String levelRak = txtLevelRak.getText().trim();
@@ -427,34 +672,25 @@ public class RakPanel extends javax.swing.JPanel {
     }
 
     private void hapusData() {
-        if (selectedId == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih data rak yang ingin dihapus dari tabel!");
-            return;
-        }
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Apakah Anda yakin ingin menghapus rak ini?",
-                "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            try (Connection conn = DatabaseConfig.getConnection()) {
-                String sql = "UPDATE locations SET status_aktif = 0, updated_at = NOW() WHERE id = ?";
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ps.setInt(1, selectedId);
-                ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "Data rak berhasil dihapus!");
-                clearForm();
-            } catch (SQLException e) {
-                JOptionPane.showMessageDialog(this, "Gagal menghapus data: " + e.getMessage());
-            }
-        }
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(selectedId<0){JOptionPane.showMessageDialog(this,"Pilih data dari tabel.");return;}
+        String reason=JOptionPane.showInputDialog(this,"Alasan penghapusan (riwayat tetap disimpan):");
+        if(reason==null)return;
+        final int id=selectedId;
+        var actor=com.mycompany.warehouse.system.service.Session.getUser();
+        UiWorker.run(() -> {com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.deactivateMaster(actor,"locations",id,reason);return null;},v -> {
+            clearForm();JOptionPane.showMessageDialog(this,"Data dinonaktifkan dan alasan penghapusan tercatat.");
+        },ex -> JOptionPane.showMessageDialog(this,ex.getMessage()));
     }
 
     private void clearForm() {
+        jTable1.clearSelection();
         txtZona.setText("");
         txtRak.setText("");
         txtLevelRak.setText("");
         txtKapasitas.setText("");
         selectedId = -1;
-        btnSimpan.setText("Simpan Data");
+        btnSimpan.setText("Simpan data");
         txtZona.requestFocus();
         loadData();
     }
@@ -505,9 +741,8 @@ public class RakPanel extends javax.swing.JPanel {
     }
 
     private void setupTable() {
-        jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
+        jTable1.getSelectionModel().addListSelectionListener(evt -> {
+                if(evt.getValueIsAdjusting())return;
                 int viewRow = jTable1.getSelectedRow();
                 if (viewRow < 0) return;
                 int row = jTable1.convertRowIndexToModel(viewRow);
@@ -519,36 +754,47 @@ public class RakPanel extends javax.swing.JPanel {
                     txtRak.setText(String.valueOf(m.getValueAt(row, 2)));
                     txtLevelRak.setText(String.valueOf(m.getValueAt(row, 3)));
                     txtKapasitas.setText(String.valueOf(m.getValueAt(row, 4)));
-                    btnSimpan.setText("Update Data");
+                    btnSimpan.setText("Simpan perubahan");
                 }
-            }
         });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnHapus;
-    private javax.swing.JButton btnReset;
-    private javax.swing.JButton btnSimpan;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabelKapasitas;
-    private javax.swing.JLabel jLabelLevelRak;
-    private javax.swing.JLabel jLabelRak;
-    private javax.swing.JLabel jLabelTable;
-    private javax.swing.JLabel jLabelTitle;
-    private javax.swing.JLabel jLabelZona;
-    private javax.swing.JPanel jPanelForm;
-    private javax.swing.JPanel jPanelTable;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JTable jTable1;
-    private java.awt.Label label1;
-    private java.awt.Label labelDesc;
-    private java.awt.Label labelInfo;
-    private java.awt.Label labelTableDesc;
-    private javax.swing.JTextField txtKapasitas;
-    private javax.swing.JTextField txtLevelRak;
-    private javax.swing.JTextField txtRak;
-    private javax.swing.JTextField txtSearch;
+    private javax.swing.JPanel panel2;
+    private javax.swing.JLabel label3;
+    private javax.swing.JLabel label4;
+    private javax.swing.JPanel panel5;
+    private javax.swing.JPanel panel6;
+    private javax.swing.JPanel panel7;
+    private javax.swing.JLabel formTitleLabel;
+    private javax.swing.JLabel label9;
+    private javax.swing.JScrollPane scroll10;
+    private javax.swing.JPanel panel11;
+    private javax.swing.JLabel label12;
     private javax.swing.JTextField txtZona;
+    private javax.swing.JLabel label13;
+    private javax.swing.JTextField txtRak;
+    private javax.swing.JLabel label14;
+    private javax.swing.JTextField txtLevelRak;
+    private javax.swing.JLabel label15;
+    private javax.swing.JTextField txtKapasitas;
+    private javax.swing.JPanel panel16;
+    private javax.swing.JPanel panel17;
+    private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnReset;
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JPanel panel18;
+    private javax.swing.JPanel panel19;
+    private javax.swing.JLabel label20;
+    private javax.swing.JLabel label21;
+    private javax.swing.JPanel panel22;
+    private javax.swing.JPanel panel23;
+    private javax.swing.JPanel panel24;
+    private javax.swing.JLabel label25;
+    private javax.swing.JTextField txtSearch;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JPanel panel26;
+    private java.awt.Label labelInfo;
     // End of variables declaration//GEN-END:variables
 }

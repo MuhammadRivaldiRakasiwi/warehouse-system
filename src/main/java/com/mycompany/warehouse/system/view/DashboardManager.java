@@ -87,13 +87,15 @@ private int totalPageInventory = 0;
     /**
      * Creates new form DashboardManager
      */
-    public DashboardManager() {
+    public DashboardManager() {this(true);}
+    DashboardManager(boolean load) {
         initComponents();
+        WarehouseTheme.install(this);
         instance = this;
 
         // Sembunyikan tombol Cari (search sudah realtime)
-        BSearchInventory.setVisible(false);
-        BSearchActivity.setVisible(false);
+
+
 
         // Search realtime (dengan debounce)
         txtSearchInventory.getDocument().addDocumentListener(TableUtil.onChange(searchInventoryDebouncer::trigger));
@@ -103,9 +105,11 @@ private int totalPageInventory = 0;
         TableUtil.disablePagination(BPActivity, BNActivity);
 
         // Semua data dimuat di background, UI tetap responsif
-        loadDataCount();
-        loadDataInventory();
-        loadDataAktifitas();
+        TActivity.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS,java.util.List.of()));
+        TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY,java.util.List.of()));
+        TableUtil.hideColumn(TActivity,0);TableUtil.hideColumn(TInventory,0);
+
+        if(load){loadDataCount();loadDataInventory();loadDataAktifitas();}
     }
 
     /** Memuat angka kartu ringkasan (1 query, async). */
@@ -290,421 +294,513 @@ private int totalPageInventory = 0;
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
-        header = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        jPanel6 = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel4 = new javax.swing.JLabel();
+        this.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        this.setBackground(new java.awt.Color(255, 255, 255));
+        this.setForeground(new java.awt.Color(15, 23, 42));
+        this.setOpaque(true);
+        this.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24));
+        this.setLayout(new java.awt.BorderLayout(20, 18));
+        panel2 = new javax.swing.JPanel();
+        panel2.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel2.setBackground(new java.awt.Color(255, 255, 255));
+        panel2.setForeground(new java.awt.Color(0, 0, 0));
+        panel2.setOpaque(true);
+        panel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        panel2.setLayout(new java.awt.BorderLayout(0, 7));
+        label3 = new javax.swing.JLabel();
+        label3.setFont(new java.awt.Font("Segoe UI", 1, 23));
+        label3.setBackground(new java.awt.Color(214, 217, 223));
+        label3.setForeground(new java.awt.Color(15, 23, 42));
+        label3.setOpaque(false);
+        label3.setText("Dashboard Manager");
+        label3.setHorizontalAlignment(10);
+        label3.setVerticalAlignment(0);
+        panel2.add(label3, "North");
+        label4 = new javax.swing.JLabel();
+        label4.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label4.setBackground(new java.awt.Color(214, 217, 223));
+        label4.setForeground(new java.awt.Color(100, 116, 139));
+        label4.setOpaque(false);
+        label4.setText("Ringkasan persediaan dan aktivitas operasional gudang.");
+        label4.setHorizontalAlignment(10);
+        label4.setVerticalAlignment(0);
+        panel2.add(label4, "Center");
+        this.add(panel2, "North");
+        panel5 = new javax.swing.JPanel();
+        panel5.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel5.setBackground(new java.awt.Color(214, 217, 223));
+        panel5.setForeground(new java.awt.Color(0, 0, 0));
+        panel5.setOpaque(false);
+        panel5.setLayout(new java.awt.BorderLayout(0, 22));
+        panel6 = new javax.swing.JPanel();
+        panel6.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel6.setBackground(new java.awt.Color(214, 217, 223));
+        panel6.setForeground(new java.awt.Color(0, 0, 0));
+        panel6.setOpaque(false);
+        panel6.setLayout(new java.awt.GridLayout(1, 3, 14, 14));
+        panel7 = new javax.swing.JPanel();
+        panel7.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel7.setBackground(new java.awt.Color(248, 250, 252));
+        panel7.setForeground(new java.awt.Color(0, 0, 0));
+        panel7.setOpaque(true);
+        panel7.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(3, 0, 0, 0, new java.awt.Color(37, 99, 235)), javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+        panel7.setLayout(new java.awt.BorderLayout(0, 10));
+        label8 = new javax.swing.JLabel();
+        label8.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        label8.setBackground(new java.awt.Color(214, 217, 223));
+        label8.setForeground(new java.awt.Color(100, 116, 139));
+        label8.setOpaque(false);
+        label8.setText("Total persediaan");
+        label8.setHorizontalAlignment(10);
+        label8.setVerticalAlignment(0);
+        panel7.add(label8, "North");
         LInventory = new javax.swing.JLabel();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
+        LInventory.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        LInventory.setBackground(new java.awt.Color(214, 217, 223));
+        LInventory.setForeground(new java.awt.Color(15, 23, 42));
+        LInventory.setOpaque(false);
+        LInventory.setText("\u2014");
+        LInventory.setHorizontalAlignment(10);
+        LInventory.setVerticalAlignment(0);
+        panel7.add(LInventory, "Center");
+        panel6.add(panel7);
+        panel9 = new javax.swing.JPanel();
+        panel9.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel9.setBackground(new java.awt.Color(248, 250, 252));
+        panel9.setForeground(new java.awt.Color(0, 0, 0));
+        panel9.setOpaque(true);
+        panel9.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(3, 0, 0, 0, new java.awt.Color(0, 153, 109)), javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+        panel9.setLayout(new java.awt.BorderLayout(0, 10));
+        label10 = new javax.swing.JLabel();
+        label10.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        label10.setBackground(new java.awt.Color(214, 217, 223));
+        label10.setForeground(new java.awt.Color(100, 116, 139));
+        label10.setOpaque(false);
+        label10.setText("Barang masuk");
+        label10.setHorizontalAlignment(10);
+        label10.setVerticalAlignment(0);
+        panel9.add(label10, "North");
         LBarangMasuk = new javax.swing.JLabel();
-        jPanel4 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
+        LBarangMasuk.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        LBarangMasuk.setBackground(new java.awt.Color(214, 217, 223));
+        LBarangMasuk.setForeground(new java.awt.Color(15, 23, 42));
+        LBarangMasuk.setOpaque(false);
+        LBarangMasuk.setText("\u2014");
+        LBarangMasuk.setHorizontalAlignment(10);
+        LBarangMasuk.setVerticalAlignment(0);
+        panel9.add(LBarangMasuk, "Center");
+        panel6.add(panel9);
+        panel11 = new javax.swing.JPanel();
+        panel11.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel11.setBackground(new java.awt.Color(248, 250, 252));
+        panel11.setForeground(new java.awt.Color(0, 0, 0));
+        panel11.setOpaque(true);
+        panel11.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(3, 0, 0, 0, new java.awt.Color(79, 70, 229)), javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+        panel11.setLayout(new java.awt.BorderLayout(0, 10));
+        label12 = new javax.swing.JLabel();
+        label12.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        label12.setBackground(new java.awt.Color(214, 217, 223));
+        label12.setForeground(new java.awt.Color(100, 116, 139));
+        label12.setOpaque(false);
+        label12.setText("Barang keluar");
+        label12.setHorizontalAlignment(10);
+        label12.setVerticalAlignment(0);
+        panel11.add(label12, "North");
         LBarangKeluar = new javax.swing.JLabel();
-        jPanel7 = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
+        LBarangKeluar.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        LBarangKeluar.setBackground(new java.awt.Color(214, 217, 223));
+        LBarangKeluar.setForeground(new java.awt.Color(15, 23, 42));
+        LBarangKeluar.setOpaque(false);
+        LBarangKeluar.setText("\u2014");
+        LBarangKeluar.setHorizontalAlignment(10);
+        LBarangKeluar.setVerticalAlignment(0);
+        panel11.add(LBarangKeluar, "Center");
+        panel6.add(panel11);
+        panel5.add(panel6, "North");
+        tabs13 = new javax.swing.JTabbedPane();
+        tabs13.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        tabs13.setBackground(new java.awt.Color(248, 250, 252));
+        tabs13.setForeground(new java.awt.Color(15, 23, 42));
+        tabs13.setOpaque(false);
+        panel14 = new javax.swing.JPanel();
+        panel14.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel14.setBackground(new java.awt.Color(255, 255, 255));
+        panel14.setForeground(new java.awt.Color(0, 0, 0));
+        panel14.setOpaque(true);
+        panel14.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel14.setLayout(new java.awt.BorderLayout(12, 16));
+        panel15 = new javax.swing.JPanel();
+        panel15.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel15.setBackground(new java.awt.Color(255, 255, 255));
+        panel15.setForeground(new java.awt.Color(0, 0, 0));
+        panel15.setOpaque(true);
+        panel15.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel15.setLayout(new java.awt.BorderLayout(0, 7));
+        label16 = new javax.swing.JLabel();
+        label16.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        label16.setBackground(new java.awt.Color(214, 217, 223));
+        label16.setForeground(new java.awt.Color(15, 23, 42));
+        label16.setOpaque(false);
+        label16.setText("Inventaris");
+        label16.setHorizontalAlignment(10);
+        label16.setVerticalAlignment(0);
+        panel15.add(label16, "North");
+        label17 = new javax.swing.JLabel();
+        label17.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label17.setBackground(new java.awt.Color(214, 217, 223));
+        label17.setForeground(new java.awt.Color(100, 116, 139));
+        label17.setOpaque(false);
+        label17.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label17.setHorizontalAlignment(10);
+        label17.setVerticalAlignment(0);
+        panel15.add(label17, "Center");
+        panel14.add(panel15, "North");
+        panel18 = new javax.swing.JPanel();
+        panel18.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel18.setBackground(new java.awt.Color(214, 217, 223));
+        panel18.setForeground(new java.awt.Color(0, 0, 0));
+        panel18.setOpaque(false);
+        panel18.setLayout(new java.awt.BorderLayout(0, 14));
+        panel19 = new javax.swing.JPanel();
+        panel19.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel19.setBackground(new java.awt.Color(214, 217, 223));
+        panel19.setForeground(new java.awt.Color(0, 0, 0));
+        panel19.setOpaque(false);
+        panel19.setLayout(new java.awt.BorderLayout(12, 0));
+        panel20 = new javax.swing.JPanel();
+        panel20.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel20.setBackground(new java.awt.Color(214, 217, 223));
+        panel20.setForeground(new java.awt.Color(0, 0, 0));
+        panel20.setOpaque(false);
+        panel20.setLayout(new java.awt.BorderLayout(8, 0));
+        label21 = new javax.swing.JLabel();
+        label21.setFont(new java.awt.Font("sansserif", 0, 12));
+        label21.setBackground(new java.awt.Color(214, 217, 223));
+        label21.setForeground(new java.awt.Color(0, 0, 0));
+        label21.setOpaque(false);
+        label21.setText("Cari");
+        label21.setHorizontalAlignment(10);
+        label21.setVerticalAlignment(0);
+        panel20.add(label21, "West");
         txtSearchInventory = new javax.swing.JTextField();
-        BReportInventory = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        TInventory = new javax.swing.JTable();
-        jLabel2 = new javax.swing.JLabel();
-        LPInventory = new javax.swing.JLabel();
-        BPInventory = new javax.swing.JButton();
-        BNInventory = new javax.swing.JButton();
-        BSearchInventory = new javax.swing.JButton();
-        jPanel5 = new javax.swing.JPanel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        txtSearchActivity = new javax.swing.JTextField();
-        BReportActivity = new javax.swing.JButton();
-        jLabel3 = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        TActivity = new javax.swing.JTable();
-        LPActivity = new javax.swing.JLabel();
-        BPActivity = new javax.swing.JButton();
-        BNActivity = new javax.swing.JButton();
-        BSearchActivity = new javax.swing.JButton();
-
-        setBackground(new java.awt.Color(248, 250, 252));
-
-        header.setBackground(new java.awt.Color(248, 250, 252));
-        header.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 10, 20));
-        header.setLayout(new java.awt.BorderLayout());
-
-        jLabel1.setFont(new java.awt.Font("Urbanist ExtraBold", 0, 18)); // NOI18N
-        jLabel1.setText("Selamat datang di Gudangin.aja");
-        header.add(jLabel1, java.awt.BorderLayout.PAGE_START);
-
-        jLabel7.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(142, 157, 166));
-        jLabel7.setText("Kelola stok barang dan pantau aktivitas gudang dengan lebih mudah.");
-        header.add(jLabel7, java.awt.BorderLayout.CENTER);
-
-        jPanel6.setBackground(new java.awt.Color(248, 250, 252));
-        jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        jPanel6.setLayout(new java.awt.GridLayout(1, 0, 15, 0));
-
-        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel4.setFont(new java.awt.Font("Urbanist Medium", 0, 12)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(119, 130, 153));
-        jLabel4.setText("Inventory");
-
-        LInventory.setFont(new java.awt.Font("Inter ExtraBold", 0, 24)); // NOI18N
-        LInventory.setForeground(new java.awt.Color(0, 51, 204));
-        LInventory.setText("2.000");
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(LInventory, javax.swing.GroupLayout.DEFAULT_SIZE, 325, Short.MAX_VALUE)
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(jLabel4)
-                .addGap(5, 5, 5)
-                .addComponent(LInventory)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-
-        jPanel6.add(jPanel2);
-
-        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel3.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel5.setFont(new java.awt.Font("Urbanist Medium", 0, 12)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(119, 130, 153));
-        jLabel5.setText("Barang Masuk");
-
-        LBarangMasuk.setFont(new java.awt.Font("Inter ExtraBold", 0, 24)); // NOI18N
-        LBarangMasuk.setForeground(new java.awt.Color(0, 153, 102));
-        LBarangMasuk.setText("2.000");
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 325, Short.MAX_VALUE)
-            .addComponent(LBarangMasuk, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addComponent(jLabel5)
-                .addGap(5, 5, 5)
-                .addComponent(LBarangMasuk)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-
-        jPanel6.add(jPanel3);
-
-        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel4.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel6.setFont(new java.awt.Font("Urbanist Medium", 0, 12)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(119, 130, 153));
-        jLabel6.setText("Barang Keluar");
-
-        LBarangKeluar.setFont(new java.awt.Font("Inter ExtraBold", 0, 24)); // NOI18N
-        LBarangKeluar.setForeground(new java.awt.Color(204, 0, 0));
-        LBarangKeluar.setText("2.000");
-
-        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 325, Short.MAX_VALUE)
-            .addComponent(LBarangKeluar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        jPanel4Layout.setVerticalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addComponent(jLabel6)
-                .addGap(5, 5, 5)
-                .addComponent(LBarangKeluar)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-
-        jPanel6.add(jPanel4);
-
-        jPanel7.setBackground(new java.awt.Color(248, 250, 252));
-        jPanel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        jPanel7.setLayout(new java.awt.GridLayout(1, 0, 15, 0));
-
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel10.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabel10.setText("Inventory");
-
-        jLabel8.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(142, 157, 166));
-        jLabel8.setText("Daftar barang yang tersedia.");
-
-        txtSearchInventory.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        txtSearchInventory.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(3, 8, 3, 8)));
-        txtSearchInventory.setMargin(new java.awt.Insets(4, 10, 4, 10));
+        txtSearchInventory.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtSearchInventory.setBackground(new java.awt.Color(248, 250, 252));
+        txtSearchInventory.setForeground(new java.awt.Color(15, 23, 42));
+        txtSearchInventory.setPreferredSize(new java.awt.Dimension(194, 36));
+        txtSearchInventory.setOpaque(false);
+        txtSearchInventory.setToolTipText("Ketik kata kunci untuk menyaring inventaris.");
+        txtSearchInventory.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+        txtSearchInventory.setText("");
+        txtSearchInventory.setEditable(true);
+        txtSearchInventory.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtSearchInventory.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtSearchInventory.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtSearchInventory.setColumns(16);
+        txtSearchInventory.setHorizontalAlignment(10);
         txtSearchInventory.addActionListener(this::txtSearchInventoryActionPerformed);
         txtSearchInventory.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyReleased(java.awt.event.KeyEvent evt) {
-                txtSearchInventoryKeyReleased(evt);
-            }
+            @Override public void keyReleased(java.awt.event.KeyEvent evt) { txtSearchInventoryKeyReleased(evt); }
         });
-
-        BReportInventory.setBackground(new java.awt.Color(255, 51, 102));
-        BReportInventory.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        panel20.add(txtSearchInventory, "Center");
+        panel19.add(panel20, "Center");
+        BReportInventory = new javax.swing.JButton();
+        BReportInventory.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BReportInventory.setBackground(new java.awt.Color(30, 41, 59));
         BReportInventory.setForeground(new java.awt.Color(255, 255, 255));
-        BReportInventory.setText("Report");
+        BReportInventory.setOpaque(true);
+        BReportInventory.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BReportInventory.setText("Cetak laporan");
+        BReportInventory.setFocusPainted(true);
         BReportInventory.setBorderPainted(false);
+        BReportInventory.setHorizontalAlignment(0);
         BReportInventory.addActionListener(this::BReportInventoryActionPerformed);
-
-        TInventory.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null}
-            },
-            new String [] {
-                "Nama Barang", "Lokasi", "Stok Terkini"
-            }
-        ));
-        TInventory.setShowGrid(true);
+        panel19.add(BReportInventory, "East");
+        panel18.add(panel19, "North");
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jScrollPane1.setFont(new java.awt.Font("sansserif", 0, 12));
+        jScrollPane1.setBackground(new java.awt.Color(214, 217, 223));
+        jScrollPane1.setForeground(new java.awt.Color(0, 0, 0));
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(300, 320));
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(150, 120));
+        jScrollPane1.setOpaque(false);
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false));
+        jScrollPane1.setHorizontalScrollBarPolicy(30);
+        jScrollPane1.setVerticalScrollBarPolicy(20);
+        TInventory = new javax.swing.JTable();
+        TInventory.setFont(new java.awt.Font("sansserif", 0, 12));
+        TInventory.setBackground(new java.awt.Color(255, 255, 255));
+        TInventory.setForeground(new java.awt.Color(35, 35, 36));
+        TInventory.setOpaque(true);
+        TInventory.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"ID", "Nama Barang", "Lokasi", "Stok Terkini"}) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        });
+        TInventory.setRowHeight(40);
+        TInventory.setAutoResizeMode(4);
+        TInventory.setShowVerticalLines(false);
+        TInventory.setShowHorizontalLines(true);
+        TInventory.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        TInventory.setSelectionForeground(new java.awt.Color(15, 23, 42));
+        TInventory.setGridColor(new java.awt.Color(226, 232, 240));
+        TInventory.setFillsViewportHeight(true);
+        TInventory.getColumnModel().getColumn(0).setMinWidth(0);
+        TInventory.getColumnModel().getColumn(0).setMaxWidth(0);
+        TInventory.getColumnModel().getColumn(0).setPreferredWidth(0);
+        TInventory.getColumnModel().getColumn(0).setResizable(true);
+        TInventory.getColumnModel().getColumn(1).setMinWidth(15);
+        TInventory.getColumnModel().getColumn(1).setPreferredWidth(190);
+        TInventory.getColumnModel().getColumn(1).setResizable(true);
+        TInventory.getColumnModel().getColumn(2).setMinWidth(15);
+        TInventory.getColumnModel().getColumn(2).setPreferredWidth(130);
+        TInventory.getColumnModel().getColumn(2).setResizable(true);
+        TInventory.getColumnModel().getColumn(3).setMinWidth(15);
+        TInventory.getColumnModel().getColumn(3).setPreferredWidth(130);
+        TInventory.getColumnModel().getColumn(3).setResizable(true);
         jScrollPane1.setViewportView(TInventory);
-
-        jLabel2.setText("Cari data:");
-
-        LPInventory.setFont(new java.awt.Font("Inter", 0, 10)); // NOI18N
-        LPInventory.setForeground(new java.awt.Color(142, 157, 166));
-        LPInventory.setText("5 dari 10 data ditampilkan");
-
-        BPInventory.setText("Previous");
+        panel18.add(jScrollPane1, "Center");
+        panel14.add(panel18, "Center");
+        panel22 = new javax.swing.JPanel();
+        panel22.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel22.setBackground(new java.awt.Color(214, 217, 223));
+        panel22.setForeground(new java.awt.Color(0, 0, 0));
+        panel22.setOpaque(false);
+        panel22.setLayout(new java.awt.BorderLayout(8, 0));
+        LPInventory = new javax.swing.JLabel();
+        LPInventory.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        LPInventory.setBackground(new java.awt.Color(255, 255, 255));
+        LPInventory.setForeground(new java.awt.Color(100, 116, 139));
+        LPInventory.setOpaque(false);
+        LPInventory.setText("Memuat data...");
+        LPInventory.setHorizontalAlignment(10);
+        LPInventory.setVerticalAlignment(0);
+        panel22.add(LPInventory, "Center");
+        panel23 = new javax.swing.JPanel();
+        panel23.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel23.setBackground(new java.awt.Color(214, 217, 223));
+        panel23.setForeground(new java.awt.Color(0, 0, 0));
+        panel23.setOpaque(false);
+        panel23.setLayout(new java.awt.FlowLayout(2, 6, 0));
+        BPInventory = new javax.swing.JButton();
+        BPInventory.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BPInventory.setBackground(new java.awt.Color(30, 41, 59));
+        BPInventory.setForeground(new java.awt.Color(255, 255, 255));
+        BPInventory.setOpaque(true);
+        BPInventory.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BPInventory.setText("Sebelumnya");
+        BPInventory.setFocusPainted(true);
         BPInventory.setBorderPainted(false);
-        BPInventory.setEnabled(false);
+        BPInventory.setHorizontalAlignment(0);
         BPInventory.addActionListener(this::BPInventoryActionPerformed);
-
-        BNInventory.setBackground(new java.awt.Color(0, 153, 204));
-        BNInventory.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
+        panel23.add(BPInventory);
+        BNInventory = new javax.swing.JButton();
+        BNInventory.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BNInventory.setBackground(new java.awt.Color(30, 41, 59));
         BNInventory.setForeground(new java.awt.Color(255, 255, 255));
-        BNInventory.setText("Next");
+        BNInventory.setOpaque(true);
+        BNInventory.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BNInventory.setText("Berikutnya");
+        BNInventory.setFocusPainted(true);
         BNInventory.setBorderPainted(false);
+        BNInventory.setHorizontalAlignment(0);
         BNInventory.addActionListener(this::BNInventoryActionPerformed);
-
-        BSearchInventory.setBackground(new java.awt.Color(0, 153, 204));
-        BSearchInventory.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        BSearchInventory.setForeground(new java.awt.Color(255, 255, 255));
-        BSearchInventory.setText("Cari");
-        BSearchInventory.setBorderPainted(false);
-        BSearchInventory.addActionListener(this::BSearchInventoryActionPerformed);
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addComponent(LPInventory, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(18, 18, 18)
-                        .addComponent(BPInventory, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(BNInventory, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 512, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel2)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(txtSearchInventory)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                .addGap(16, 16, 16)))
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(BReportInventory, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(BSearchInventory, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addGap(0, 0, 0))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel10)
-                        .addGap(2, 2, 2)
-                        .addComponent(jLabel8))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(5, 5, 5)
-                        .addComponent(BReportInventory)))
-                .addGap(15, 15, 15)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtSearchInventory, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2)
-                    .addComponent(BSearchInventory))
-                .addGap(10, 10, 10)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(BNInventory)
-                        .addComponent(BPInventory))
-                    .addComponent(LPInventory, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 2, Short.MAX_VALUE))
-        );
-
-        jPanel7.add(jPanel1);
-
-        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel5.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15)));
-
-        jLabel11.setFont(new java.awt.Font("Urbanist", 1, 16)); // NOI18N
-        jLabel11.setText("Aktivitas");
-
-        jLabel9.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(142, 157, 166));
-        jLabel9.setText("Daftar aktivitas barang.");
-
-        txtSearchActivity.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        txtSearchActivity.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+        panel23.add(BNInventory);
+        panel22.add(panel23, "East");
+        panel14.add(panel22, "South");
+        tabs13.addTab("Inventaris", panel14);
+        panel24 = new javax.swing.JPanel();
+        panel24.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel24.setBackground(new java.awt.Color(255, 255, 255));
+        panel24.setForeground(new java.awt.Color(0, 0, 0));
+        panel24.setOpaque(true);
+        panel24.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel24.setLayout(new java.awt.BorderLayout(12, 16));
+        panel25 = new javax.swing.JPanel();
+        panel25.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel25.setBackground(new java.awt.Color(255, 255, 255));
+        panel25.setForeground(new java.awt.Color(0, 0, 0));
+        panel25.setOpaque(true);
+        panel25.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel25.setLayout(new java.awt.BorderLayout(0, 7));
+        label26 = new javax.swing.JLabel();
+        label26.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        label26.setBackground(new java.awt.Color(214, 217, 223));
+        label26.setForeground(new java.awt.Color(15, 23, 42));
+        label26.setOpaque(false);
+        label26.setText("Aktivitas Terbaru");
+        label26.setHorizontalAlignment(10);
+        label26.setVerticalAlignment(0);
+        panel25.add(label26, "North");
+        label27 = new javax.swing.JLabel();
+        label27.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        label27.setBackground(new java.awt.Color(214, 217, 223));
+        label27.setForeground(new java.awt.Color(100, 116, 139));
+        label27.setOpaque(false);
+        label27.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label27.setHorizontalAlignment(10);
+        label27.setVerticalAlignment(0);
+        panel25.add(label27, "Center");
+        panel24.add(panel25, "North");
+        panel28 = new javax.swing.JPanel();
+        panel28.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel28.setBackground(new java.awt.Color(214, 217, 223));
+        panel28.setForeground(new java.awt.Color(0, 0, 0));
+        panel28.setOpaque(false);
+        panel28.setLayout(new java.awt.BorderLayout(0, 14));
+        panel29 = new javax.swing.JPanel();
+        panel29.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel29.setBackground(new java.awt.Color(214, 217, 223));
+        panel29.setForeground(new java.awt.Color(0, 0, 0));
+        panel29.setOpaque(false);
+        panel29.setLayout(new java.awt.BorderLayout(12, 0));
+        panel30 = new javax.swing.JPanel();
+        panel30.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel30.setBackground(new java.awt.Color(214, 217, 223));
+        panel30.setForeground(new java.awt.Color(0, 0, 0));
+        panel30.setOpaque(false);
+        panel30.setLayout(new java.awt.BorderLayout(8, 0));
+        label31 = new javax.swing.JLabel();
+        label31.setFont(new java.awt.Font("sansserif", 0, 12));
+        label31.setBackground(new java.awt.Color(214, 217, 223));
+        label31.setForeground(new java.awt.Color(0, 0, 0));
+        label31.setOpaque(false);
+        label31.setText("Cari");
+        label31.setHorizontalAlignment(10);
+        label31.setVerticalAlignment(0);
+        panel30.add(label31, "West");
+        txtSearchActivity = new javax.swing.JTextField();
+        txtSearchActivity.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        txtSearchActivity.setBackground(new java.awt.Color(248, 250, 252));
+        txtSearchActivity.setForeground(new java.awt.Color(15, 23, 42));
+        txtSearchActivity.setPreferredSize(new java.awt.Dimension(194, 36));
+        txtSearchActivity.setOpaque(false);
+        txtSearchActivity.setToolTipText("Ketik kata kunci untuk menyaring aktivitas terbaru.");
+        txtSearchActivity.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(197, 203, 209), 1, true), javax.swing.BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+        txtSearchActivity.setText("");
+        txtSearchActivity.setEditable(true);
+        txtSearchActivity.setMargin(new java.awt.Insets(3, 8, 3, 8));
+        txtSearchActivity.setCaretColor(new java.awt.Color(100, 116, 139));
+        txtSearchActivity.setDisabledTextColor(new java.awt.Color(100, 116, 139));
+        txtSearchActivity.setColumns(16);
+        txtSearchActivity.setHorizontalAlignment(10);
         txtSearchActivity.addActionListener(this::txtSearchActivityActionPerformed);
         txtSearchActivity.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyReleased(java.awt.event.KeyEvent evt) {
-                txtSearchActivityKeyReleased(evt);
-            }
+            @Override public void keyReleased(java.awt.event.KeyEvent evt) { txtSearchActivityKeyReleased(evt); }
         });
-
-        BReportActivity.setBackground(new java.awt.Color(255, 51, 102));
-        BReportActivity.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        panel30.add(txtSearchActivity, "Center");
+        panel29.add(panel30, "Center");
+        BReportActivity = new javax.swing.JButton();
+        BReportActivity.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BReportActivity.setBackground(new java.awt.Color(30, 41, 59));
         BReportActivity.setForeground(new java.awt.Color(255, 255, 255));
-        BReportActivity.setText("Report");
+        BReportActivity.setOpaque(true);
+        BReportActivity.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BReportActivity.setText("Cetak laporan");
+        BReportActivity.setFocusPainted(true);
         BReportActivity.setBorderPainted(false);
+        BReportActivity.setHorizontalAlignment(0);
         BReportActivity.addActionListener(this::BReportActivityActionPerformed);
-
-        jLabel3.setText("Cari data:");
-
-        TActivity.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Jam", "Aktifitas", "Stok Sebelum", "Stok Sesudah"
-            }
-        ));
-        TActivity.setShowGrid(true);
+        panel29.add(BReportActivity, "East");
+        panel28.add(panel29, "North");
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jScrollPane2.setFont(new java.awt.Font("sansserif", 0, 12));
+        jScrollPane2.setBackground(new java.awt.Color(214, 217, 223));
+        jScrollPane2.setForeground(new java.awt.Color(0, 0, 0));
+        jScrollPane2.setPreferredSize(new java.awt.Dimension(300, 320));
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(150, 120));
+        jScrollPane2.setOpaque(false);
+        jScrollPane2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false));
+        jScrollPane2.setHorizontalScrollBarPolicy(30);
+        jScrollPane2.setVerticalScrollBarPolicy(20);
+        TActivity = new javax.swing.JTable();
+        TActivity.setFont(new java.awt.Font("sansserif", 0, 12));
+        TActivity.setBackground(new java.awt.Color(255, 255, 255));
+        TActivity.setForeground(new java.awt.Color(35, 35, 36));
+        TActivity.setOpaque(true);
+        TActivity.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"ID", "Waktu", "Aktifitas", "Barang", "Lokasi", "Stok Sebelum", "Stok Sesudah"}) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        });
+        TActivity.setRowHeight(40);
+        TActivity.setAutoResizeMode(0);
+        TActivity.setShowVerticalLines(false);
+        TActivity.setShowHorizontalLines(true);
+        TActivity.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        TActivity.setSelectionForeground(new java.awt.Color(15, 23, 42));
+        TActivity.setGridColor(new java.awt.Color(226, 232, 240));
+        TActivity.setFillsViewportHeight(true);
+        TActivity.getColumnModel().getColumn(0).setMinWidth(0);
+        TActivity.getColumnModel().getColumn(0).setMaxWidth(0);
+        TActivity.getColumnModel().getColumn(0).setPreferredWidth(0);
+        TActivity.getColumnModel().getColumn(0).setResizable(true);
+        TActivity.getColumnModel().getColumn(1).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(1).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(1).setResizable(true);
+        TActivity.getColumnModel().getColumn(2).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(2).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(2).setResizable(true);
+        TActivity.getColumnModel().getColumn(3).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(3).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(3).setResizable(true);
+        TActivity.getColumnModel().getColumn(4).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(4).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(4).setResizable(true);
+        TActivity.getColumnModel().getColumn(5).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(5).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(5).setResizable(true);
+        TActivity.getColumnModel().getColumn(6).setMinWidth(15);
+        TActivity.getColumnModel().getColumn(6).setPreferredWidth(130);
+        TActivity.getColumnModel().getColumn(6).setResizable(true);
         jScrollPane2.setViewportView(TActivity);
-
-        LPActivity.setFont(new java.awt.Font("Inter", 0, 10)); // NOI18N
-        LPActivity.setForeground(new java.awt.Color(142, 157, 166));
-        LPActivity.setText("5 dari 10 data ditampilkan");
-
-        BPActivity.setText("Previous");
+        panel28.add(jScrollPane2, "Center");
+        panel24.add(panel28, "Center");
+        panel32 = new javax.swing.JPanel();
+        panel32.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel32.setBackground(new java.awt.Color(214, 217, 223));
+        panel32.setForeground(new java.awt.Color(0, 0, 0));
+        panel32.setOpaque(false);
+        panel32.setLayout(new java.awt.BorderLayout(8, 0));
+        LPActivity = new javax.swing.JLabel();
+        LPActivity.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        LPActivity.setBackground(new java.awt.Color(255, 255, 255));
+        LPActivity.setForeground(new java.awt.Color(100, 116, 139));
+        LPActivity.setOpaque(false);
+        LPActivity.setText("Memuat data...");
+        LPActivity.setHorizontalAlignment(10);
+        LPActivity.setVerticalAlignment(0);
+        panel32.add(LPActivity, "Center");
+        panel33 = new javax.swing.JPanel();
+        panel33.setFont(new java.awt.Font("sansserif", 0, 12));
+        panel33.setBackground(new java.awt.Color(214, 217, 223));
+        panel33.setForeground(new java.awt.Color(0, 0, 0));
+        panel33.setOpaque(false);
+        panel33.setLayout(new java.awt.FlowLayout(2, 6, 0));
+        BPActivity = new javax.swing.JButton();
+        BPActivity.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BPActivity.setBackground(new java.awt.Color(30, 41, 59));
+        BPActivity.setForeground(new java.awt.Color(255, 255, 255));
+        BPActivity.setOpaque(true);
+        BPActivity.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BPActivity.setText("Sebelumnya");
+        BPActivity.setFocusPainted(true);
         BPActivity.setBorderPainted(false);
-        BPActivity.setEnabled(false);
+        BPActivity.setHorizontalAlignment(0);
         BPActivity.addActionListener(this::BPActivityActionPerformed);
-
-        BNActivity.setBackground(new java.awt.Color(0, 153, 204));
-        BNActivity.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
+        panel33.add(BPActivity);
+        BNActivity = new javax.swing.JButton();
+        BNActivity.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        BNActivity.setBackground(new java.awt.Color(30, 41, 59));
         BNActivity.setForeground(new java.awt.Color(255, 255, 255));
-        BNActivity.setText("Next");
+        BNActivity.setOpaque(true);
+        BNActivity.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        BNActivity.setText("Berikutnya");
+        BNActivity.setFocusPainted(true);
         BNActivity.setBorderPainted(false);
+        BNActivity.setHorizontalAlignment(0);
         BNActivity.addActionListener(this::BNActivityActionPerformed);
-
-        BSearchActivity.setBackground(new java.awt.Color(0, 153, 204));
-        BSearchActivity.setFont(new java.awt.Font("Inter", 0, 12)); // NOI18N
-        BSearchActivity.setForeground(new java.awt.Color(255, 255, 255));
-        BSearchActivity.setText("Cari");
-        BSearchActivity.setBorderPainted(false);
-        BSearchActivity.addActionListener(this::BSearchActivityActionPerformed);
-
-        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
-        jPanel5.setLayout(jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(12, 12, 12)
-                .addComponent(BReportActivity))
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(txtSearchActivity, javax.swing.GroupLayout.PREFERRED_SIZE, 373, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(BSearchActivity))
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addComponent(LPActivity, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(18, 18, 18)
-                .addComponent(BPActivity, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(BNActivity, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING)
-        );
-        jPanel5Layout.setVerticalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(jLabel11)
-                        .addGap(2, 2, 2)
-                        .addComponent(jLabel9))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addGap(5, 5, 5)
-                        .addComponent(BReportActivity)))
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addGap(15, 15, 15)
-                        .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtSearchActivity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(BSearchActivity)))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel3)))
-                .addGap(10, 10, 10)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 10, Short.MAX_VALUE)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LPActivity, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(BNActivity)
-                    .addComponent(BPActivity)))
-        );
-
-        jPanel7.add(jPanel5);
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(header, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel7, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(header, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
-                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
-                .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(30, Short.MAX_VALUE))
-        );
+        panel33.add(BNActivity);
+        panel32.add(panel33, "East");
+        panel24.add(panel32, "South");
+        tabs13.addTab("Aktivitas Terbaru", panel24);
+        panel5.add(tabs13, "Center");
+        this.add(panel5, "Center");
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtSearchInventoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchInventoryActionPerformed
@@ -772,43 +868,54 @@ private int totalPageInventory = 0;
     }//GEN-LAST:event_txtSearchActivityKeyReleased
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton BNActivity;
-    private javax.swing.JButton BNInventory;
-    private javax.swing.JButton BPActivity;
-    private javax.swing.JButton BPInventory;
-    private javax.swing.JButton BReportActivity;
-    private javax.swing.JButton BReportInventory;
-    private javax.swing.JButton BSearchActivity;
-    private javax.swing.JButton BSearchInventory;
-    private javax.swing.JLabel LBarangKeluar;
-    private javax.swing.JLabel LBarangMasuk;
+    private javax.swing.JPanel panel2;
+    private javax.swing.JLabel label3;
+    private javax.swing.JLabel label4;
+    private javax.swing.JPanel panel5;
+    private javax.swing.JPanel panel6;
+    private javax.swing.JPanel panel7;
+    private javax.swing.JLabel label8;
     private javax.swing.JLabel LInventory;
-    private javax.swing.JLabel LPActivity;
-    private javax.swing.JLabel LPInventory;
-    private javax.swing.JTable TActivity;
-    private javax.swing.JTable TInventory;
-    private javax.swing.JPanel header;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel6;
-    private javax.swing.JPanel jPanel7;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTextField txtSearchActivity;
+    private javax.swing.JPanel panel9;
+    private javax.swing.JLabel label10;
+    private javax.swing.JLabel LBarangMasuk;
+    private javax.swing.JPanel panel11;
+    private javax.swing.JLabel label12;
+    private javax.swing.JLabel LBarangKeluar;
+    private javax.swing.JTabbedPane tabs13;
+    private javax.swing.JPanel panel14;
+    private javax.swing.JPanel panel15;
+    private javax.swing.JLabel label16;
+    private javax.swing.JLabel label17;
+    private javax.swing.JPanel panel18;
+    private javax.swing.JPanel panel19;
+    private javax.swing.JPanel panel20;
+    private javax.swing.JLabel label21;
     private javax.swing.JTextField txtSearchInventory;
+    private javax.swing.JButton BReportInventory;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable TInventory;
+    private javax.swing.JPanel panel22;
+    private javax.swing.JLabel LPInventory;
+    private javax.swing.JPanel panel23;
+    private javax.swing.JButton BPInventory;
+    private javax.swing.JButton BNInventory;
+    private javax.swing.JPanel panel24;
+    private javax.swing.JPanel panel25;
+    private javax.swing.JLabel label26;
+    private javax.swing.JLabel label27;
+    private javax.swing.JPanel panel28;
+    private javax.swing.JPanel panel29;
+    private javax.swing.JPanel panel30;
+    private javax.swing.JLabel label31;
+    private javax.swing.JTextField txtSearchActivity;
+    private javax.swing.JButton BReportActivity;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable TActivity;
+    private javax.swing.JPanel panel32;
+    private javax.swing.JLabel LPActivity;
+    private javax.swing.JPanel panel33;
+    private javax.swing.JButton BPActivity;
+    private javax.swing.JButton BNActivity;
     // End of variables declaration//GEN-END:variables
 }
