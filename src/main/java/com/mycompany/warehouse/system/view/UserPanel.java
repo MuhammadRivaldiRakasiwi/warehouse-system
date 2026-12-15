@@ -21,6 +21,7 @@ import javax.swing.table.TableRowSorter;
  * @author ndesc
  */
 public class UserPanel extends javax.swing.JPanel {
+    private final EditorPopup popup;
 
     private int selectedId = -1;
     private TableRowSorter<DefaultTableModel> rowSorter;
@@ -30,13 +31,22 @@ public class UserPanel extends javax.swing.JPanel {
     UserPanel(boolean load) {
         initComponents();
         WarehouseTheme.install(this);
+        popup = new EditorPopup(this, panel6, btnReset);
+        addButton.addActionListener(event -> {
+            resetFields();
+            openEditor();
+        });
+        DesignerSupport.bindRowEditor(jTable1, this::openEditor, true);
         DesignerSupport.bindMaster(jTable1,formTitleLabel,btnHapus,null);
         setupSearch();
         setupTable();
 
         txtPassword.setToolTipText("Saat mengubah pengguna, kosongkan untuk mempertahankan password.");
         txtSearch.setText("");
-        if(load)loadData();
+        if (load) {
+            loadData();
+            LiveRefresh.master(this, () -> loadData(true));
+        }
     }
 
     public javax.swing.JScrollPane asScrollable() {
@@ -92,8 +102,8 @@ public class UserPanel extends javax.swing.JPanel {
         panel6.setFont(new java.awt.Font("sansserif", 0, 12));
         panel6.setBackground(new java.awt.Color(255, 255, 255));
         panel6.setForeground(new java.awt.Color(0, 0, 0));
-        panel6.setPreferredSize(new java.awt.Dimension(350, 500));
-        panel6.setMinimumSize(new java.awt.Dimension(300, 400));
+        panel6.setPreferredSize(new java.awt.Dimension(520, 580));
+        panel6.setMinimumSize(new java.awt.Dimension(460, 380));
         panel6.setOpaque(true);
         panel6.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         panel6.setLayout(new java.awt.BorderLayout(12, 16));
@@ -118,7 +128,7 @@ public class UserPanel extends javax.swing.JPanel {
         label9.setBackground(new java.awt.Color(214, 217, 223));
         label9.setForeground(new java.awt.Color(100, 116, 139));
         label9.setOpaque(false);
-        label9.setText("Isi formulir atau pilih data dari daftar.");
+        label9.setText("Lengkapi identitas dan hak akses pengguna.");
         label9.setHorizontalAlignment(10);
         label9.setVerticalAlignment(0);
         panel7.add(label9, "Center");
@@ -396,7 +406,7 @@ public class UserPanel extends javax.swing.JPanel {
         panel18.setBackground(new java.awt.Color(214, 217, 223));
         panel18.setForeground(new java.awt.Color(0, 0, 0));
         panel18.setOpaque(false);
-        panel18.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
+        panel18.setLayout(new java.awt.FlowLayout(2, 8, 0));
         btnSimpan = new javax.swing.JButton();
         btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnSimpan.setBackground(new java.awt.Color(37, 99, 235));
@@ -415,7 +425,7 @@ public class UserPanel extends javax.swing.JPanel {
         btnReset.setForeground(new java.awt.Color(255, 255, 255));
         btnReset.setOpaque(true);
         btnReset.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        btnReset.setText("Data baru / Batal");
+        btnReset.setText("Batal");
         btnReset.setFocusPainted(true);
         btnReset.setBorderPainted(false);
         btnReset.setHorizontalAlignment(0);
@@ -435,7 +445,6 @@ public class UserPanel extends javax.swing.JPanel {
         btnHapus.addActionListener(this::btnHapusActionPerformed);
         panel18.add(btnHapus);
         panel6.add(panel18, "South");
-        panel5.add(panel6, "West");
         panel19 = new javax.swing.JPanel();
         panel19.setFont(new java.awt.Font("sansserif", 0, 12));
         panel19.setBackground(new java.awt.Color(255, 255, 255));
@@ -464,7 +473,7 @@ public class UserPanel extends javax.swing.JPanel {
         label22.setBackground(new java.awt.Color(214, 217, 223));
         label22.setForeground(new java.awt.Color(100, 116, 139));
         label22.setOpaque(false);
-        label22.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label22.setText("Klik baris atau tekan Enter untuk mengubah data.");
         label22.setHorizontalAlignment(10);
         label22.setVerticalAlignment(0);
         panel20.add(label22, "Center");
@@ -512,6 +521,17 @@ public class UserPanel extends javax.swing.JPanel {
         txtSearch.setColumns(16);
         txtSearch.setHorizontalAlignment(10);
         panel25.add(txtSearch, "Center");
+        addButton = new javax.swing.JButton();
+        addButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        addButton.setBackground(new java.awt.Color(37, 99, 235));
+        addButton.setForeground(new java.awt.Color(255, 255, 255));
+        addButton.setOpaque(true);
+        addButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        addButton.setText("+ Tambah pengguna");
+        addButton.setFocusPainted(true);
+        addButton.setBorderPainted(false);
+        addButton.setHorizontalAlignment(0);
+        panel25.add(addButton, "East");
         panel24.add(panel25, "Center");
         panel23.add(panel24, "North");
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -577,7 +597,8 @@ public class UserPanel extends javax.swing.JPanel {
         simpanData();
     }//GEN-LAST:event_btnSimpanActionPerformed
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
-        clearForm();
+        popup.close();
+        resetFields();
     }//GEN-LAST:event_btnResetActionPerformed
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         hapusData();
@@ -587,13 +608,13 @@ public class UserPanel extends javax.swing.JPanel {
     // BUSINESS LOGIC
     // ============================================================
 
-    // Nomor request terakhir: hasil query lama yang datang terlambat diabaikan
-    private int requestTabel = 0;
+    private final LiveRefresh.Query masterQuery = new LiveRefresh.Query();
 
     /** Memuat data user di background, lalu menampilkan ke tabel di EDT. */
-    public final void loadData() {
-        final int request = ++requestTabel;
-        UiWorker.run(
+    public final void loadData() { loadData(false); }
+
+    private void loadData(boolean automatic) {
+        masterQuery.run(jTable1, automatic,
                 () -> TableUtil.query(
                         "SELECT id, username, nama_lengkap, email, role FROM users WHERE NOT EXISTS (SELECT 1 FROM ws_disabled_users d WHERE d.user_id=users.id) ORDER BY id ASC",
                         rs -> new Object[]{
@@ -604,15 +625,11 @@ public class UserPanel extends javax.swing.JPanel {
                             rs.getString("role")
                         }),
                 rows -> {
-                    if (request == requestTabel) {
-                        tampilkanData(rows);
-                    }
+                    if (panel6.isShowing()) return;
+                    if (automatic) LiveRefresh.updateRows(jTable1, userIds, rows, () -> tampilkanData(rows));
+                    else tampilkanData(rows);
                 },
-                e -> {
-                    if (request == requestTabel) {
-                        JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-                    }
-                });
+                e -> JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage()));
     }
 
     private void tampilkanData(java.util.List<Object[]> rows) {
@@ -638,7 +655,7 @@ public class UserPanel extends javax.swing.JPanel {
     }
 
     private void simpanData() {
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword()).trim();
         String namaLengkap = txtNamaLengkap.getText().trim();
@@ -646,20 +663,20 @@ public class UserPanel extends javax.swing.JPanel {
         String role = cmbRole.getSelectedItem() != null ? cmbRole.getSelectedItem().toString() : "";
 
         if (username.isEmpty() || role.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Username dan Role tidak boleh kosong!");
+            JOptionPane.showMessageDialog(panel6, "Username dan Role tidak boleh kosong!");
             return;
         }
 
         try (Connection conn = DatabaseConfig.getConnection()) {
             if (selectedId == -1) {
-                if (password.isEmpty()) { JOptionPane.showMessageDialog(this, "Password tidak boleh kosong!"); return; }
+                if (password.isEmpty()) { JOptionPane.showMessageDialog(panel6, "Password tidak boleh kosong!"); return; }
                 String hash = PasswordHashGenerator.hashPassword(password);
                 PreparedStatement ps = conn.prepareStatement(
                         "INSERT INTO users (username, password_hash, nama_lengkap, email, role, created_at, updated_at) VALUES (?,?,?,?,?,NOW(),NOW())");
                 ps.setString(1, username); ps.setString(2, hash); ps.setString(3, namaLengkap);
                 ps.setString(4, email); ps.setString(5, role);
                 ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "User berhasil ditambahkan!");
+                JOptionPane.showMessageDialog(panel6, "User berhasil ditambahkan!");
             } else {
                 String sql = "UPDATE users SET username=?, nama_lengkap=?, email=?, role=?, updated_at=NOW()";
                 if (!password.isEmpty()) sql += ", password_hash=?";
@@ -674,32 +691,55 @@ public class UserPanel extends javax.swing.JPanel {
                     ps.setInt(5, selectedId);
                 }
                 ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "User berhasil diupdate!");
+                JOptionPane.showMessageDialog(panel6, "User berhasil diupdate!");
             }
             clearForm();
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + e.getMessage());
+            JOptionPane.showMessageDialog(panel6, "Gagal menyimpan: " + e.getMessage());
         }
     }
 
     private void hapusData() {
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
-        if(selectedId<0){JOptionPane.showMessageDialog(this,"Pilih data dari tabel.");return;}
-        String reason=JOptionPane.showInputDialog(this,"Alasan penghapusan (riwayat tetap disimpan):");
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
+        if(selectedId<0){JOptionPane.showMessageDialog(panel6,"Pilih data dari tabel.");return;}
+        String reason=JOptionPane.showInputDialog(panel6,"Alasan penghapusan (riwayat tetap disimpan):");
         if(reason==null)return;
         final int id=selectedId;
         var actor=com.mycompany.warehouse.system.service.Session.getUser();
+        setDeactivating(true);
         UiWorker.run(() -> {com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.deactivateMaster(actor,"users",id,reason);return null;},v -> {
+            setDeactivating(false);
             clearForm();JOptionPane.showMessageDialog(this,"Data dinonaktifkan dan alasan penghapusan tercatat.");
-        },ex -> JOptionPane.showMessageDialog(this,ex.getMessage()));
+        }, ex -> {
+            setDeactivating(false);
+            JOptionPane.showMessageDialog(panel6, ex.getMessage());
+        });
+    }
+
+    private void openEditor() {
+        scroll10.getVerticalScrollBar().setValue(0);
+        btnHapus.setVisible(selectedId >= 0);
+        javax.swing.SwingUtilities.invokeLater(() -> txtUsername.requestFocusInWindow());
+        popup.open(formTitleLabel.getText() + " - Pengguna");
+    }
+
+    private void setDeactivating(boolean busy) {
+        btnHapus.setEnabled(!busy);
+        btnReset.setEnabled(!busy);
+        btnSimpan.setEnabled(!busy);
     }
 
     private void clearForm() {
+        popup.close();
+        resetFields();
+        loadData();
+    }
+
+    private void resetFields() {
         jTable1.clearSelection();
         txtUsername.setText(""); txtPassword.setText(""); txtNamaLengkap.setText("");
         txtEmail.setText(""); cmbRole.setSelectedIndex(0);
         selectedId = -1; btnSimpan.setText("Simpan data");
-        txtUsername.requestFocus(); loadData();
     }
 
     private void setupSearch() {
@@ -746,6 +786,7 @@ public class UserPanel extends javax.swing.JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addButton;
     private javax.swing.JPanel panel2;
     private javax.swing.JLabel label3;
     private javax.swing.JLabel label4;
