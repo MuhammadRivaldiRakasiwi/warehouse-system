@@ -261,7 +261,7 @@
                 </Constraint>
               </Constraints>
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
-                <Property name="rows" type="int" value="2" />
+                <Property name="rows" type="int" value="3" />
                 <Property name="columns" type="int" value="1" />
                 <Property name="horizontalGap" type="int" value="0" />
                 <Property name="verticalGap" type="int" value="12" />
@@ -520,6 +520,123 @@
                     </Component>
                   </SubComponents>
                 </Container>
+                <Container class="javax.swing.JPanel" name="actionsPanel">
+                  <Properties>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" style="0" size="13" />
+                    </Property>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color red="ff" green="ff" blue="ff" type="rgb" />
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color red="f" green="17" blue="2a" type="rgb" />
+                    </Property>
+                    <Property name="opaque" type="boolean" value="true" />
+                  </Properties>
+                  <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
+                    <Property name="alignment" type="int" value="0" />
+                    <Property name="horizontalGap" type="int" value="8" />
+                    <Property name="verticalGap" type="int" value="4" />
+                  </Layout>
+                  <SubComponents>
+                    <Component class="javax.swing.JButton" name="exportButton">
+                      <Properties>
+                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                          <Font name="Segoe UI" style="1" size="12" />
+                        </Property>
+                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="1e" green="29" blue="3b" type="rgb" />
+                        </Property>
+                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="ff" green="ff" blue="ff" type="rgb" />
+                        </Property>
+                        <Property name="opaque" type="boolean" value="true" />
+                        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+                          <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
+                            <CompoundBorder>
+                              <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
+                                <LineBorder thickness="1" roundedCorners="false">
+                                  <Color red="1e" green="29" blue="3b" type="rgb" PropertyName="color" />
+                                </LineBorder>
+                              </Border>
+                              <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
+                                <EmptyBorder top="10" left="14" bottom="10" right="14" />
+                              </Border>
+                            </CompoundBorder>
+                          </Border>
+                        </Property>
+                        <Property name="text" type="java.lang.String" value="Ekspor CSV" />
+                        <Property name="focusPainted" type="boolean" value="true" />
+                        <Property name="borderPainted" type="boolean" value="true" />
+                        <Property name="horizontalAlignment" type="int" value="0" />
+                      </Properties>
+                    </Component>
+                    <Component class="javax.swing.JButton" name="printButton">
+                      <Properties>
+                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                          <Font name="Segoe UI" style="1" size="12" />
+                        </Property>
+                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="25" green="63" blue="eb" type="rgb" />
+                        </Property>
+                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="ff" green="ff" blue="ff" type="rgb" />
+                        </Property>
+                        <Property name="opaque" type="boolean" value="true" />
+                        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+                          <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
+                            <CompoundBorder>
+                              <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
+                                <LineBorder thickness="1" roundedCorners="false">
+                                  <Color red="25" green="63" blue="eb" type="rgb" PropertyName="color" />
+                                </LineBorder>
+                              </Border>
+                              <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
+                                <EmptyBorder top="10" left="14" bottom="10" right="14" />
+                              </Border>
+                            </CompoundBorder>
+                          </Border>
+                        </Property>
+                        <Property name="text" type="java.lang.String" value="Cetak / Tinjau laporan" />
+                        <Property name="focusPainted" type="boolean" value="true" />
+                        <Property name="borderPainted" type="boolean" value="true" />
+                        <Property name="horizontalAlignment" type="int" value="0" />
+                      </Properties>
+                    </Component>
+                    <Component class="javax.swing.JButton" name="serialButton">
+                      <Properties>
+                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                          <Font name="Segoe UI" style="1" size="12" />
+                        </Property>
+                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="8" green="91" blue="b2" type="rgb" />
+                        </Property>
+                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color red="ff" green="ff" blue="ff" type="rgb" />
+                        </Property>
+                        <Property name="opaque" type="boolean" value="true" />
+                        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+                          <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
+                            <CompoundBorder>
+                              <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
+                                <LineBorder thickness="1" roundedCorners="false">
+                                  <Color red="8" green="91" blue="b2" type="rgb" PropertyName="color" />
+                                </LineBorder>
+                              </Border>
+                              <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
+                                <EmptyBorder top="10" left="14" bottom="10" right="14" />
+                              </Border>
+                            </CompoundBorder>
+                          </Border>
+                        </Property>
+                        <Property name="text" type="java.lang.String" value="Daftarkan seri saldo awal" />
+                        <Property name="focusPainted" type="boolean" value="true" />
+                        <Property name="borderPainted" type="boolean" value="true" />
+                        <Property name="horizontalAlignment" type="int" value="0" />
+                      </Properties>
+                    </Component>
+                  </SubComponents>
+                </Container>
               </SubComponents>
             </Container>
             <Container class="javax.swing.JScrollPane" name="tableScroll">
@@ -636,128 +753,6 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="javax.swing.JPanel" name="actionsPanel">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" style="0" size="13" />
-            </Property>
-            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color red="ff" green="ff" blue="ff" type="rgb" />
-            </Property>
-            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color red="f" green="17" blue="2a" type="rgb" />
-            </Property>
-            <Property name="opaque" type="boolean" value="true" />
-          </Properties>
-          <Constraints>
-            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
-              <BorderConstraints direction="Center" />
-            </Constraint>
-          </Constraints>
-          <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
-            <Property name="alignment" type="int" value="0" />
-            <Property name="horizontalGap" type="int" value="8" />
-            <Property name="verticalGap" type="int" value="4" />
-          </Layout>
-          <SubComponents>
-            <Component class="javax.swing.JButton" name="exportButton">
-              <Properties>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" style="1" size="12" />
-                </Property>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="1e" green="29" blue="3b" type="rgb" />
-                </Property>
-                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="ff" green="ff" blue="ff" type="rgb" />
-                </Property>
-                <Property name="opaque" type="boolean" value="true" />
-                <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
-                  <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
-                    <CompoundBorder>
-                      <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
-                        <LineBorder thickness="1" roundedCorners="false">
-                          <Color red="1e" green="29" blue="3b" type="rgb" PropertyName="color" />
-                        </LineBorder>
-                      </Border>
-                      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
-                        <EmptyBorder top="10" left="14" bottom="10" right="14" />
-                      </Border>
-                    </CompoundBorder>
-                  </Border>
-                </Property>
-                <Property name="text" type="java.lang.String" value="Ekspor CSV" />
-                <Property name="focusPainted" type="boolean" value="true" />
-                <Property name="borderPainted" type="boolean" value="true" />
-                <Property name="horizontalAlignment" type="int" value="0" />
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JButton" name="printButton">
-              <Properties>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" style="1" size="12" />
-                </Property>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="25" green="63" blue="eb" type="rgb" />
-                </Property>
-                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="ff" green="ff" blue="ff" type="rgb" />
-                </Property>
-                <Property name="opaque" type="boolean" value="true" />
-                <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
-                  <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
-                    <CompoundBorder>
-                      <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
-                        <LineBorder thickness="1" roundedCorners="false">
-                          <Color red="25" green="63" blue="eb" type="rgb" PropertyName="color" />
-                        </LineBorder>
-                      </Border>
-                      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
-                        <EmptyBorder top="10" left="14" bottom="10" right="14" />
-                      </Border>
-                    </CompoundBorder>
-                  </Border>
-                </Property>
-                <Property name="text" type="java.lang.String" value="Cetak / Tinjau laporan" />
-                <Property name="focusPainted" type="boolean" value="true" />
-                <Property name="borderPainted" type="boolean" value="true" />
-                <Property name="horizontalAlignment" type="int" value="0" />
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JButton" name="serialButton">
-              <Properties>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" style="1" size="12" />
-                </Property>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="8" green="91" blue="b2" type="rgb" />
-                </Property>
-                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color red="ff" green="ff" blue="ff" type="rgb" />
-                </Property>
-                <Property name="opaque" type="boolean" value="true" />
-                <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
-                  <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">
-                    <CompoundBorder>
-                      <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo" PropertyName="outside">
-                        <LineBorder thickness="1" roundedCorners="false">
-                          <Color red="8" green="91" blue="b2" type="rgb" PropertyName="color" />
-                        </LineBorder>
-                      </Border>
-                      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo" PropertyName="inside">
-                        <EmptyBorder top="10" left="14" bottom="10" right="14" />
-                      </Border>
-                    </CompoundBorder>
-                  </Border>
-                </Property>
-                <Property name="text" type="java.lang.String" value="Daftarkan seri saldo awal" />
-                <Property name="focusPainted" type="boolean" value="true" />
-                <Property name="borderPainted" type="boolean" value="true" />
-                <Property name="horizontalAlignment" type="int" value="0" />
-              </Properties>
-            </Component>
-          </SubComponents>
-        </Container>
         <Component class="javax.swing.JLabel" name="openingLabel">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">

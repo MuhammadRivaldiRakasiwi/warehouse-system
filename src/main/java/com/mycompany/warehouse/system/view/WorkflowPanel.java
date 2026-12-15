@@ -7,6 +7,7 @@ import com.mycompany.warehouse.system.service.WorkflowService.*;
 import com.mycompany.warehouse.system.util.TableUtil;
 import com.mycompany.warehouse.system.util.UiWorker;
 import com.mycompany.warehouse.system.util.Debouncer;
+import java.awt.CardLayout;
 import java.awt.Component;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -25,15 +26,17 @@ public class WorkflowPanel extends JPanel {
     private Task selected;
     private Path evidenceFile;
     private boolean busy, loadingSelection;
-    private int request;
+    private final LiveRefresh.Query taskQuery = new LiveRefresh.Query();
+    private String loadedSearch = "";
+    private String loadedStatus = "";
     private int fifoRequest;
     private boolean fifoReady;
     private int sourceRequest;
     private boolean loadingSources, changingLocations;
     private List<Choice> allLocations=List.of();
     private List<Object[]> rackBalances=List.of();
-    private boolean openingEditor;
     private final Debouncer fifoDebouncer = new Debouncer(250, this::loadFifoPreview);
+    private final EditorPopup popup;
 
     /** No database access in the no-argument constructor used by GUI Builder. */
     public WorkflowPanel() { this(null, WorkflowService.MASUK); }
@@ -41,17 +44,18 @@ public class WorkflowPanel extends JPanel {
         this(actor,kind,WorkflowService.INSTANCE);
     }
     WorkflowPanel(User actor,String kind,WorkflowService service) {
+        this(actor,kind,service,false);
+    }
+    WorkflowPanel(User actor,String kind,WorkflowService service,boolean pendingOnly) {
         this.service=service;
         this.actor = actor;
         this.kind = kind;
         initComponents();
+        popup = new EditorPopup(this, taskPopup, backButton);
+        editorPanel.setVisible(false);
 
         for(JComboBox<String> box:List.of(itemInput,staffInput,supplierInput,locationInput,destinationLocationInput))box.setPrototypeDisplayValue("000 | Nama barang / staf / rak");
-        titleLabel.setText((isTransfer()?"Transfer Antar Rak":"Barang "+(isInbound()?"Masuk":"Keluar")) + " - Penugasan dan Verifikasi");
-        helpLabel.setText(isInbound()
-                ? "Admin menugaskan > Staf melaporkan penerimaan + foto > Admin memeriksa > Stok bertambah saat disetujui."
-                : isTransfer()?"Admin menugaskan rak asal/tujuan > Staf melaporkan pelaksanaan > Admin memverifikasi > Saldo dipindahkan."
-                : "Admin memilih barang, jumlah, dan PO > Saldo dikurangi dan seri FIFO dikunci > Staf melapor > Admin mengesahkan Sudah Keluar.");
+        listTitle.setText("Daftar Penugasan - " + (isTransfer() ? "Transfer Antar Rak" : isInbound() ? "Barang Masuk" : "Barang Keluar"));
         if(!isInbound()) {
             fieldLabel10.setText("Nomor seri penugasan (otomatis)");
             fieldLabel3.setText(isTransfer()?"Rak asal transfer":"Rak ditentukan otomatis sesuai FIFO");
@@ -66,13 +70,18 @@ public class WorkflowPanel extends JPanel {
         conditionInput.setModel(new DefaultComboBoxModel<>(new String[]{"Baik","Cacat","Rusak"}));
         statusInput.setModel(new DefaultComboBoxModel<>(new String[]{"Semua status",WorkflowService.ASSIGNED,WorkflowService.PENDING,
             WorkflowService.REJECTED,WorkflowService.APPROVED,WorkflowService.OUT,WorkflowService.TRANSFERRED,WorkflowService.CANCELLED}));
+        if (pendingOnly) statusInput.setSelectedItem(WorkflowService.PENDING);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setAutoCreateRowSorter(true);
         table.getSelectionModel().addListSelectionListener(e -> { if(!e.getValueIsAdjusting() && !loadingSelection) selectTask(); });
         refreshButton.addActionListener(e -> refresh());
         searchInput.addActionListener(e -> refresh());
         statusInput.addActionListener(e -> refresh());
-        newButton.addActionListener(e -> clear());
+        newButton.addActionListener(e -> {
+            clear();
+            openEditor();
+        });
+        backButton.addActionListener(e -> closeEditor());
         browseButton.addActionListener(e -> chooseEvidence());
         createButton.addActionListener(e -> createTask());
         submitButton.addActionListener(e -> submitReceipt());
@@ -84,7 +93,10 @@ public class WorkflowPanel extends JPanel {
         detailsArea.setLineWrap(true);detailsArea.setWrapStyleWord(true);
         configurePresentation();
         updateControls();
-        if(actor!=null) refresh();
+        if (actor != null) {
+            refresh();
+            LiveRefresh.transactions(this, service, this::refreshTaskList);
+        }
     }
 
     private boolean isInbound() { return WorkflowService.MASUK.equals(kind); }
@@ -94,20 +106,33 @@ public class WorkflowPanel extends JPanel {
     private boolean staff() { return actor!=null && "staff".equalsIgnoreCase(actor.getRole()); }
     private boolean sessionValid() { return actor!=null && Session.getUser()!=null && Session.getUser().getId()==actor.getId(); }
 
+    void showPending() {
+        if (!admin() || editorPanel.isVisible()) return;
+        // Supersede a list refresh if the user returns via the dashboard during loading.
+        busy = true;
+        searchInput.setText("");
+        statusInput.setSelectedItem(WorkflowService.PENDING);
+        busy = false;
+        refresh();
+    }
+
     public final void refresh() { refresh(null); }
     private void refresh(Long focusTask) {
         if(actor==null || busy) return;
-        final int token=++request;
+        if(focusTask==null) closeEditor();
         String status=statusInput.getSelectedIndex()>0 ? (String)statusInput.getSelectedItem() : "";
         String search=searchInput.getText().trim();
         busy=true;++fifoRequest;++sourceRequest;fifoReady=false;loadingSources=false;fifoDebouncer.cancel();
         if(isOutbound())clearLocationDisplay("Memuat alokasi barang...");
-        updateControls();infoLabel.setText("Memuat penugasan dan data master...");
+        updateControls();
+        listStatus.setText("Memuat penugasan dan data master...");
+        infoLabel.setText(listStatus.getText());
         record Data(Lookups lookups,List<Task> tasks,Report balances) {}
         LocalDate today=LocalDate.now(ZoneId.of("Asia/Jakarta"));
-        UiWorker.run(() -> new Data(service.lookups(actor),service.tasks(actor,kind,status,search),
+        taskQuery.run(this, false, () -> new Data(service.lookups(actor),service.tasks(actor,kind,status,search),
                 service.report(actor,"Stok per rak",today,today,"")), data -> {
-            if(token!=request)return;
+            loadedSearch = search;
+            loadedStatus = status;
             loadingSelection=true;
             try {
                 fill(itemInput,data.lookups.items());fill(staffInput,data.lookups.staff());
@@ -115,20 +140,62 @@ public class WorkflowPanel extends JPanel {
                 if(isInbound())fill(locationInput,allLocations);else clearLocationDisplay(null);
                 supplierInput.insertItemAt("0 | Tidak relevan / internal",0);supplierInput.setSelectedIndex(0);
                 if(isTransfer())fill(destinationLocationInput,allLocations);else destinationLocationInput.removeAllItems();
-                tasks=data.tasks;
                 rackBalances=data.balances.rows();
-                List<Object[]> rows=tasks.stream().map(t -> new Object[]{t.reference(),t.date(),t.itemName(),t.plannedQty(),t.actualQty(),t.staffName(),t.status()}).toList();
-                table.setModel(TableUtil.readOnlyModel(new String[]{"Referensi","Tanggal","Barang","Rencana","Aktual","Staf","Status"},rows));
+                replaceTasks(data.tasks);
                 selected=null;evidenceFile=null;evidenceInput.setText("");detailsArea.setText("");
             } finally {loadingSelection=false;busy=false;}
-            infoLabel.setText(tasks.size()+" tugas. Cari referensi, barang, staf, atau tahun/tanggal (contoh 2025).");
+            infoLabel.setText("Periksa rincian penugasan sebelum melanjutkan.");
             clear();
             if(focusTask!=null)for(int i=0;i<tasks.size();i++)if(tasks.get(i).id()==focusTask) {
                 int viewRow=table.convertRowIndexToView(i);table.setRowSelectionInterval(viewRow,viewRow);break;
             }
-            if(focusTask!=null)openSelectedTask();
-        },ex -> {if(token!=request)return;busy=false;infoLabel.setText("Gagal memuat. Periksa koneksi lalu klik Muat ulang.");updateControls();error(ex);});
+            if(focusTask!=null) {
+                if(selected!=null)openSelectedTask();
+                else closeEditor();
+            }
+        },ex -> {busy=false;closeEditor();listStatus.setText("Gagal memuat. Periksa koneksi lalu klik Muat ulang.");updateControls();error(ex);});
     }
+    private void replaceTasks(List<Task> updated) {
+        tasks = updated;
+        var model = (javax.swing.table.DefaultTableModel)table.getModel();
+        // Publish one complete snapshot so the sorter never sees a temporary empty list.
+        var rows = model.getDataVector();
+        rows.clear();
+        for (Task task : tasks) {
+            rows.add(new java.util.Vector<>(java.util.Arrays.asList(Boolean.FALSE,task.reference(),
+                    task.date(),task.itemName(),task.plannedQty(),task.actualQty(),task.staffName(),task.status())));
+        }
+        model.fireTableDataChanged();
+        listStatus.setText(tasks.size()+" tugas. Cari referensi, barang, staf, atau tahun/tanggal (contoh 2025).");
+    }
+
+    private void refreshTaskList() {
+        if (busy || editorPanel.isVisible()) return;
+        String status = loadedStatus, search = loadedSearch;
+        taskQuery.run(table, true, () -> service.tasks(actor, kind, status, search), updated -> {
+            if (busy || editorPanel.isVisible() || tasks.equals(updated)) return;
+            Task previous = selected;
+            var position = tableScroll.getViewport().getViewPosition();
+            loadingSelection = true;
+            try {
+                table.clearSelection();
+                replaceTasks(updated);
+                if (previous != null) {
+                    for (int i = 0; i < tasks.size(); i++) {
+                        if (tasks.get(i).id() != previous.id()) continue;
+                        int view = table.convertRowIndexToView(i);
+                        if (view >= 0) table.setRowSelectionInterval(view,view);
+                        break;
+                    }
+                }
+            } finally {
+                loadingSelection = false;
+            }
+            if (previous != null) selectTask();
+            tableScroll.getViewport().setViewPosition(position);
+        }, null);
+    }
+
     private static void fill(JComboBox<String> box,List<Choice> choices) {
         box.removeAllItems();for(Choice choice:choices)box.addItem(choice.toString());
     }
@@ -144,7 +211,13 @@ public class WorkflowPanel extends JPanel {
         else box.setSelectedIndex(-1);
     }
     private void selectTask() {
-        int row=table.getSelectedRow();if(row<0 || busy)return;
+        int row=table.getSelectedRow();
+        if(busy)return;
+        if(row<0) {
+            selected=null;
+            updateControls();
+            return;
+        }
         selected=tasks.get(table.convertRowIndexToModel(row));Task t=selected;
         proofPreview.setIcon(null);proofPreview.setText("Klik Lihat foto bukti untuk memeriksa laporan.");
         ++fifoRequest;++sourceRequest;loadingSources=false;fifoDebouncer.cancel();
@@ -269,10 +342,13 @@ public class WorkflowPanel extends JPanel {
     }
     private void updateControls() {
         boolean ready=!busy && actor!=null;
+        backButton.setEnabled(!busy);
+        statusInput.setEnabled(!busy);
+        searchInput.setEnabled(!busy);
         boolean create=ready && admin() && selected==null;
-        boolean report=ready && staff() && selected!=null && isInbound()
-                && (WorkflowService.ASSIGNED.equals(selected.status()) || WorkflowService.REJECTED.equals(selected.status()));
-        boolean out=ready && staff() && selected!=null && !isInbound() && WorkflowService.ASSIGNED.equals(selected.status());
+        boolean canReport=ready && staffCanReport();
+        boolean report=canReport && isInbound();
+        boolean out=canReport && !isInbound();
         boolean review=ready && admin() && selected!=null && WorkflowService.PENDING.equals(selected.status());
         for(Component c:new Component[]{itemInput,staffInput,supplierInput,destinationInput,recipientInput})c.setEnabled(create);
         supplierInput.setEnabled(isInbound() && (create||report));destinationInput.setEnabled(create && isOutbound());recipientInput.setEnabled(create && isOutbound());
@@ -281,19 +357,23 @@ public class WorkflowPanel extends JPanel {
         if(!isInbound())qtyInput.setEnabled(create);
         if(isTransfer())locationInput.setEnabled(create);
         serialInput.setEnabled(true);serialInput.setEditable(report);notesInput.setEnabled(true);notesInput.setEditable(create||report||out);
-        browseButton.setEnabled(report||out);createButton.setVisible(admin());createButton.setEnabled(create && (isInbound()||fifoReady));
+        browseButton.setEnabled(canReport && !isTransfer());createButton.setEnabled(create && (isInbound()||fifoReady));
         submitButton.setVisible(staff() && isInbound());submitButton.setEnabled(report);
         completeButton.setVisible(staff() && !isInbound());completeButton.setEnabled(out);
         approveButton.setVisible(admin());rejectButton.setVisible(admin());
         approveButton.setEnabled(review);rejectButton.setEnabled(review);
         cancelButton.setVisible(admin());cancelButton.setEnabled(ready && selected!=null && (List.of(WorkflowService.ASSIGNED,WorkflowService.PENDING).contains(selected.status()) || (isInbound()&&WorkflowService.REJECTED.equals(selected.status()))));
         proofButton.setEnabled(ready && selected!=null);newButton.setEnabled(ready);refreshButton.setEnabled(ready);table.setEnabled(ready);
-        referenceLabel.setText(selected==null ? "Transaksi baru (Admin) / pilih tugas untuk melapor (Staf)" : selected.reference()+" | "+selected.status());
         updatePresentation();
     }
 
+    private boolean staffCanReport() {
+        return staff() && selected!=null && (WorkflowService.ASSIGNED.equals(selected.status())
+                || isInbound() && WorkflowService.REJECTED.equals(selected.status()));
+    }
+
     private void configurePresentation() {
-        WarehouseTheme.install(this);
+        WarehouseTheme.install(this, true);
         ((java.awt.CardLayout)extraFieldsPanel.getLayout()).show(extraFieldsPanel,isInbound()?"fieldGroup2":isTransfer()?"fieldGroup13":"fieldGroup12");
         ((java.awt.CardLayout)detailsFieldsPanel.getLayout()).show(detailsFieldsPanel,isInbound()?"inboundDetailsPanel":"outboundDetailsPanel");
         statusInput.setRenderer(new DefaultListCellRenderer() {
@@ -304,7 +384,10 @@ public class WorkflowPanel extends JPanel {
             }
         });
         openTaskButton.addActionListener(e -> openSelectedTask());
-        newButton.addActionListener(e -> tabs.setSelectedIndex(1));
+        var checkRenderer=table.getDefaultRenderer(Boolean.class);
+        table.setDefaultRenderer(Boolean.class, (t,value,selected,focus,row,column) ->
+                checkRenderer.getTableCellRendererComponent(t,selected,selected,focus,row,column));
+        ((javax.swing.table.TableRowSorter<?>)table.getRowSorter()).setSortable(0,false);
         table.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                 if(e.getClickCount()==2 && SwingUtilities.isLeftMouseButton(e))openSelectedTask();
@@ -315,18 +398,31 @@ public class WorkflowPanel extends JPanel {
         table.getActionMap().put("openTask",new AbstractAction() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {openSelectedTask();}
         });
-        tabs.addChangeListener(e -> updatePresentation());
         itemInput.addActionListener(e -> updateRackBalances());
-        tabs.setSelectedIndex(staff()?0:1);
+    }
+
+    private void openEditor() {
+        editorPanel.setVisible(true);
+        contextTabs.setSelectedComponent(instructionsPanel);
+        formScroll.getVerticalScrollBar().setValue(0);
+        updatePresentation();
+        popup.open(titleLabel.getText());
+    }
+
+    private void closeEditor() {
+        popup.close();
+        editorPanel.setVisible(false);
+    }
+
+    private Component dialogOwner() {
+        return taskPopup.isShowing() ? taskPopup : this;
     }
 
     private void openSelectedTask() {
         if(selected==null || busy)return;
-        openingEditor=true;
-        try {tabs.setSelectedIndex(1);} finally {openingEditor=false;}
-        updatePresentation();
         if(WorkflowService.PENDING.equals(selected.status()) || WorkflowService.APPROVED.equals(selected.status())
                 || WorkflowService.OUT.equals(selected.status()))loadProofPreview();
+        openEditor();
     }
 
     private void loadProofPreview() {
@@ -353,21 +449,15 @@ public class WorkflowPanel extends JPanel {
     }
 
     private void updatePresentation() {
-        if(tabs==null || rulesLabel==null)return;
         boolean design=actor==null,creating=selected==null && (admin()||design);
         boolean checking=selected!=null && admin();
         String module=isTransfer()?"Transfer Antar Rak":isInbound()?"Barang Masuk":"Barang Keluar";
-        titleLabel.setText(tabs.getSelectedIndex()==0?"Daftar Penugasan — "+module:
-                creating?"Form Penugasan Gudang Baru":checking?"Verifikasi Laporan & Bukti":"Pelaksanaan "+module);
-        helpLabel.setText(tabs.getSelectedIndex()==0?"Pilih penugasan untuk membuka formulir pelaksanaan atau pemeriksaan.":
-                creating?"Pilih barang, staf pelaksana, dan rincian penugasan "+module.toLowerCase()+".":
+        titleLabel.setText(creating?"Form Penugasan Gudang Baru":checking?"Verifikasi Laporan & Bukti":"Pelaksanaan "+module);
+        helpLabel.setText(creating?"Pilih barang, staf pelaksana, dan rincian penugasan "+module.toLowerCase()+".":
                 checking?"Periksa jumlah, rak, nomor seri, dan foto sebelum memberikan keputusan.":
                 "Ikuti instruksi Admin, lengkapi laporan, lalu ajukan untuk verifikasi.");
         referenceLabel.setText(selected==null?(creating?module+"  /  Penugasan baru":"Pilih tugas di Daftar Penugasan"):
                 selected.reference()+"  /  "+WarehouseTheme.statusText(selected.status()));
-        tabs.setTitleAt(1,creating?"Buat Penugasan":checking?"Verifikasi Laporan":"Pelaksanaan Tugas");
-        tabs.setEnabledAt(1,creating||selected!=null);
-        if(!creating && selected==null && tabs.getSelectedIndex()==1 && !openingEditor)tabs.setSelectedIndex(0);
         newButton.setVisible(admin()||design);
         openTaskButton.setEnabled(!busy && selected!=null);
         createButton.setVisible(creating);
@@ -375,11 +465,15 @@ public class WorkflowPanel extends JPanel {
         completeButton.setVisible(staff() && selected!=null && !isInbound());
         approveButton.setVisible(checking);rejectButton.setVisible(checking);cancelButton.setVisible(checking);
         completeButton.setText(isTransfer()?"Laporkan Penyelesaian Transfer":"Ajukan Penyelesaian Barang Keluar");
-        proofPanel.setVisible(selected!=null && !WorkflowService.ASSIGNED.equals(selected.status())
-                && !WorkflowService.REJECTED.equals(selected.status()));
+        boolean hasReport=selected!=null && !WorkflowService.ASSIGNED.equals(selected.status())
+                && !WorkflowService.REJECTED.equals(selected.status());
+        if(!hasReport && contextTabs.getSelectedComponent()==proofPanel) {
+            contextTabs.setSelectedComponent(instructionsPanel);
+        }
+        contextTabs.setEnabledAt(contextTabs.indexOfComponent(proofPanel),hasReport);
         String rules=checking?"<b>Keputusan verifikasi</b><br><br><font color='#00996d'>Disetujui:</font><br>"+
                 (isInbound()?"Saldo rak bertambah sesuai laporan.":isTransfer()?"Saldo rak asal dan tujuan diperbarui.":"Status disahkan menjadi Sudah Keluar.")+
-                "<br><br><font color='#e11d48'>Ditolak:</font><br>"+(isOutbound()?"Saldo dan nomor seri dikembalikan.":"Saldo tetap; alasan tersimpan di riwayat."):
+                "<br><font color='#e11d48'>Ditolak:</font><br>"+(isOutbound()?"Saldo dan nomor seri dikembalikan.":"Saldo tetap; alasan tersimpan di riwayat."):
                 "<b>"+(isInbound()?"Penerimaan & Nomor Seri":isTransfer()?"Pemindahan Antar Rak":"Alokasi FIFO Terkunci")+"</b><br><br>"+
                 (isInbound()?"Nomor seri UPS wajib unik, satu per unit.<br>Foto bukti diperlukan pada laporan staf.<br>Stok bertambah setelah disetujui Admin.":
                 isTransfer()?"Rak asal harus berbeda dari rak tujuan.<br>Gunakan stok bebas barang terpilih.<br>Saldo berpindah setelah persetujuan Admin.":
@@ -391,7 +485,7 @@ public class WorkflowPanel extends JPanel {
         JComponent[] fields={itemInput,staffInput,supplierInput,locationInput,qtyInput,dateInput,priceInput,
             conditionInput,destinationInput,recipientInput,serialInputScroll,notesInputScroll,poInput,destinationLocationInput,evidencePanel};
         boolean[] visible={true,true,isInbound(),true,true,true,isInbound(),isInbound(),isOutbound(),isOutbound(),
-            !creating||!isInbound(),true,isOutbound(),isTransfer(),!creating&&!isTransfer()};
+            !creating||!isInbound(),true,isOutbound(),isTransfer(),staffCanReport()&&!isTransfer()};
         for(int i=0;i<fields.length;i++) {
             labels[i].setVisible(visible[i]);fields[i].setVisible(visible[i]);
         }
@@ -422,14 +516,14 @@ public class WorkflowPanel extends JPanel {
             long id=selected.id();Path path=requiredEvidence();
             Receipt report=new Receipt(qty(),choiceId(locationInput),date(),new BigDecimal(priceInput.getText().trim()),
                     (String)conditionInput.getSelectedItem(),serialInput.getText(),notesInput.getText().trim(),choiceId(supplierInput));
-            int answer=JOptionPane.showConfirmDialog(this,"Kirim laporan penerimaan dengan jumlah aktual "+report.qty()+"?\nStok bertambah setelah Admin menyetujui.","Periksa laporan",JOptionPane.YES_NO_OPTION);
+            int answer=JOptionPane.showConfirmDialog(dialogOwner(),"Kirim laporan penerimaan dengan jumlah aktual "+report.qty()+"?\nStok bertambah setelah Admin menyetujui.","Periksa laporan",JOptionPane.YES_NO_OPTION);
             if(answer!=JOptionPane.YES_OPTION)return;
             run(() -> {service.submitReceipt(actor,id,report,readEvidence(path));return null;},"Laporan dikirim. Menunggu persetujuan Admin.");
         }catch(Exception ex){error(ex);}
     }
     private void review(boolean approve) {
         if(selected==null)return;
-        String reason=JOptionPane.showInputDialog(this,approve ? "Catatan pemeriksaan foto, jumlah, rak, kondisi, dan seri:" : "Alasan penolakan / hal yang harus diperbaiki staf:");
+        String reason=JOptionPane.showInputDialog(dialogOwner(),approve ? "Catatan pemeriksaan foto, jumlah, rak, kondisi, dan seri:" : "Alasan penolakan / hal yang harus diperbaiki staf:");
         if(reason==null)return;long id=selected.id();
         String po=poInput.getText().trim();
         String message=approve?(isOutbound()?"Laporan disetujui. Status disahkan menjadi Sudah Keluar; saldo tidak dikurangi ulang.":isTransfer()?"Transfer disetujui. Saldo kedua rak dan riwayat diperbarui.":"Penerimaan disetujui. Saldo rak bertambah.")
@@ -440,18 +534,18 @@ public class WorkflowPanel extends JPanel {
         if(selected==null)return;
         try {
             long id=selected.id();Path path=isOutbound()?requiredEvidence():evidenceFile;String notes=notesInput.getText().trim();
-            int answer=JOptionPane.showConfirmDialog(this,isTransfer()?"Laporkan pelaksanaan transfer sesuai rak asal dan tujuan yang ditugaskan?\nSaldo berubah setelah Admin menyetujui.":"Pastikan barang telah dikeluarkan sesuai seri FIFO dan PO.\nKirim foto dan laporan untuk verifikasi Admin?","Ajukan penyelesaian",JOptionPane.YES_NO_OPTION);
+            int answer=JOptionPane.showConfirmDialog(dialogOwner(),isTransfer()?"Laporkan pelaksanaan transfer sesuai rak asal dan tujuan yang ditugaskan?\nSaldo berubah setelah Admin menyetujui.":"Pastikan barang telah dikeluarkan sesuai seri FIFO dan PO.\nKirim foto dan laporan untuk verifikasi Admin?","Ajukan penyelesaian",JOptionPane.YES_NO_OPTION);
             if(answer!=JOptionPane.YES_OPTION)return;
             run(() -> {Evidence proof=path==null?null:readEvidence(path);if(isTransfer())service.submitTransfer(actor,id,notes,proof);else service.submitOutbound(actor,id,notes,proof);return null;},"Laporan tersimpan dengan status Menunggu Verifikasi Admin.");
         }catch(Exception ex){error(ex);}
     }
     private void cancel() {
-        if(selected==null)return;String reason=JOptionPane.showInputDialog(this,"Alasan pembatalan tugas:");if(reason==null)return;long id=selected.id();
+        if(selected==null)return;String reason=JOptionPane.showInputDialog(dialogOwner(),"Alasan pembatalan tugas:");if(reason==null)return;long id=selected.id();
         run(() -> {service.cancel(actor,id,reason.trim());return null;},"Tugas dibatalkan. Alokasi stok dilepas dan riwayat tetap disimpan.");
     }
     private void chooseEvidence() {
         JFileChooser chooser=new JFileChooser();chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Foto JPG/PNG (maksimum 8 MB)","jpg","jpeg","png"));
-        if(chooser.showOpenDialog(this)==JFileChooser.APPROVE_OPTION){evidenceFile=chooser.getSelectedFile().toPath();evidenceInput.setText(evidenceFile.getFileName().toString());}
+        if(chooser.showOpenDialog(dialogOwner())==JFileChooser.APPROVE_OPTION){evidenceFile=chooser.getSelectedFile().toPath();evidenceInput.setText(evidenceFile.getFileName().toString());}
     }
     private Path requiredEvidence() {if(evidenceFile==null)throw new IllegalArgumentException("Pilih foto bukti terlebih dahulu.");return evidenceFile;}
     private static Evidence readEvidence(Path file) throws Exception {
@@ -464,7 +558,7 @@ public class WorkflowPanel extends JPanel {
             busy=false;updateControls();
             double scale=Math.min(1,Math.min(1000.0/image.getWidth(),650.0/image.getHeight()));
             JLabel preview=new JLabel(new ImageIcon(image.getScaledInstance((int)(image.getWidth()*scale),(int)(image.getHeight()*scale),java.awt.Image.SCALE_SMOOTH)));
-            JOptionPane.showMessageDialog(this,new JScrollPane(preview),"Foto bukti transaksi",JOptionPane.PLAIN_MESSAGE);
+            JOptionPane.showMessageDialog(dialogOwner(),new JScrollPane(preview),"Foto bukti transaksi",JOptionPane.PLAIN_MESSAGE);
         },ex->{busy=false;updateControls();error(ex);});
     }
     private <T> void run(UiWorker.Task<T> work,String message) {
@@ -472,9 +566,9 @@ public class WorkflowPanel extends JPanel {
     }
     private <T> void run(UiWorker.Task<T> work,String message,UiWorker.Callback<T> after) {
         if(busy)return;if(!sessionValid()){error(new IllegalArgumentException("Sesi berubah. Buka kembali aplikasi melalui login."));return;}
-        busy=true;updateControls();UiWorker.run(work,value->{busy=false;JOptionPane.showMessageDialog(this,message);after.accept(value);},ex->{busy=false;updateControls();error(ex);});
+        busy=true;updateControls();UiWorker.run(work,value->{busy=false;JOptionPane.showMessageDialog(dialogOwner(),message);after.accept(value);},ex->{busy=false;updateControls();error(ex);});
     }
-    private void error(Exception ex) {JOptionPane.showMessageDialog(this,ex.getMessage(),"Warehouse System",JOptionPane.ERROR_MESSAGE);}
+    private void error(Exception ex) {JOptionPane.showMessageDialog(dialogOwner(),ex.getMessage(),"Warehouse System",JOptionPane.ERROR_MESSAGE);}
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -484,13 +578,58 @@ public class WorkflowPanel extends JPanel {
         this.setOpaque(true);
         this.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24));
         this.setLayout(new java.awt.BorderLayout(8, 8));
+        listHeader = new javax.swing.JPanel();
+        listHeader.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        listHeader.setBackground(new java.awt.Color(255, 255, 255));
+        listHeader.setForeground(new java.awt.Color(15, 23, 42));
+        listHeader.setOpaque(true);
+        listHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0));
+        listHeader.setLayout(new java.awt.BorderLayout(0, 6));
+        listTitle = new javax.swing.JLabel();
+        listTitle.setFont(new java.awt.Font("Segoe UI", 1, 23));
+        listTitle.setBackground(new java.awt.Color(214, 217, 223));
+        listTitle.setForeground(new java.awt.Color(15, 23, 42));
+        listTitle.setOpaque(false);
+        listTitle.setText("Daftar Penugasan");
+        listTitle.setHorizontalAlignment(10);
+        listTitle.setVerticalAlignment(0);
+        listHeader.add(listTitle, "North");
+        listHelp = new javax.swing.JLabel();
+        listHelp.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        listHelp.setBackground(new java.awt.Color(214, 217, 223));
+        listHelp.setForeground(new java.awt.Color(100, 116, 139));
+        listHelp.setOpaque(false);
+        listHelp.setText("Pilih penugasan untuk membuka formulir pelaksanaan atau pemeriksaan.");
+        listHelp.setHorizontalAlignment(10);
+        listHelp.setVerticalAlignment(0);
+        listHeader.add(listHelp, "Center");
+        this.add(listHeader, "North");
+        listStatus = new javax.swing.JLabel();
+        listStatus.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        listStatus.setBackground(new java.awt.Color(214, 217, 223));
+        listStatus.setForeground(new java.awt.Color(100, 116, 139));
+        listStatus.setOpaque(false);
+        listStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        listStatus.setText("Pratinjau desain. Login untuk memuat penugasan dan saldo rak.");
+        listStatus.setHorizontalAlignment(10);
+        listStatus.setVerticalAlignment(0);
+        this.add(listStatus, "South");
+        taskPopup = new javax.swing.JPanel();
+        taskPopup.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        taskPopup.setBackground(new java.awt.Color(255, 255, 255));
+        taskPopup.setForeground(new java.awt.Color(15, 23, 42));
+        taskPopup.setOpaque(true);
+        taskPopup.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24));
+        taskPopup.setLayout(new java.awt.BorderLayout(8, 8));
+        taskPopup.setPreferredSize(new java.awt.Dimension(1100, 740));
+        taskPopup.setMinimumSize(new java.awt.Dimension(850, 490));
         headerPanel = new javax.swing.JPanel();
         headerPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         headerPanel.setBackground(new java.awt.Color(255, 255, 255));
         headerPanel.setForeground(new java.awt.Color(15, 23, 42));
         headerPanel.setOpaque(true);
         headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0));
-        headerPanel.setLayout(new java.awt.GridLayout(3, 1, 8, 6));
+        headerPanel.setLayout(new java.awt.BorderLayout(0, 6));
         titleLabel = new javax.swing.JLabel();
         titleLabel.setFont(new java.awt.Font("Segoe UI", 1, 23));
         titleLabel.setBackground(new java.awt.Color(214, 217, 223));
@@ -499,7 +638,7 @@ public class WorkflowPanel extends JPanel {
         titleLabel.setText("Form Penugasan Gudang Baru");
         titleLabel.setHorizontalAlignment(10);
         titleLabel.setVerticalAlignment(0);
-        headerPanel.add(titleLabel);
+        headerPanel.add(titleLabel, "North");
         helpLabel = new javax.swing.JLabel();
         helpLabel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         helpLabel.setBackground(new java.awt.Color(214, 217, 223));
@@ -508,7 +647,7 @@ public class WorkflowPanel extends JPanel {
         helpLabel.setText("Pilih barang, staf pelaksana, dan rincian penugasan barang masuk.");
         helpLabel.setHorizontalAlignment(10);
         helpLabel.setVerticalAlignment(0);
-        headerPanel.add(helpLabel);
+        headerPanel.add(helpLabel, "Center");
         referenceLabel = new javax.swing.JLabel();
         referenceLabel.setFont(new java.awt.Font("Segoe UI", 1, 12));
         referenceLabel.setBackground(new java.awt.Color(214, 217, 223));
@@ -517,19 +656,14 @@ public class WorkflowPanel extends JPanel {
         referenceLabel.setText("Barang Masuk  /  Penugasan baru");
         referenceLabel.setHorizontalAlignment(10);
         referenceLabel.setVerticalAlignment(0);
-        headerPanel.add(referenceLabel);
-        this.add(headerPanel, "North");
+        headerPanel.add(referenceLabel, "South");
+        taskPopup.add(headerPanel, "North");
         contentPanel = new javax.swing.JPanel();
         contentPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         contentPanel.setBackground(new java.awt.Color(255, 255, 255));
         contentPanel.setForeground(new java.awt.Color(15, 23, 42));
         contentPanel.setOpaque(true);
         contentPanel.setLayout(new java.awt.BorderLayout(8, 8));
-        tabs = new javax.swing.JTabbedPane();
-        tabs.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tabs.setBackground(new java.awt.Color(248, 250, 252));
-        tabs.setForeground(new java.awt.Color(15, 23, 42));
-        tabs.setOpaque(false);
         listPanel = new javax.swing.JPanel();
         listPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         listPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -609,8 +743,11 @@ public class WorkflowPanel extends JPanel {
         table.setBackground(new java.awt.Color(255, 255, 255));
         table.setForeground(new java.awt.Color(15, 23, 42));
         table.setOpaque(true);
-        table.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"Referensi", "Tanggal", "Barang", "Rencana", "Aktual", "Staf", "Status"}) {
+        table.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"Pilih", "Referensi", "Tanggal", "Barang", "Rencana", "Aktual", "Staf", "Status"}) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
+            @Override public Class<?> getColumnClass(int column) {
+                return column == 0 ? Boolean.class : Object.class;
+            }
         });
         table.setRowHeight(40);
         table.setAutoResizeMode(2);
@@ -620,9 +757,10 @@ public class WorkflowPanel extends JPanel {
         table.setSelectionForeground(new java.awt.Color(15, 23, 42));
         table.setGridColor(new java.awt.Color(226, 232, 240));
         table.setFillsViewportHeight(true);
-        table.getColumnModel().getColumn(0).setMinWidth(15);
-        table.getColumnModel().getColumn(0).setPreferredWidth(130);
-        table.getColumnModel().getColumn(0).setResizable(true);
+        table.getColumnModel().getColumn(0).setMinWidth(56);
+        table.getColumnModel().getColumn(0).setMaxWidth(56);
+        table.getColumnModel().getColumn(0).setPreferredWidth(56);
+        table.getColumnModel().getColumn(0).setResizable(false);
         table.getColumnModel().getColumn(1).setMinWidth(15);
         table.getColumnModel().getColumn(1).setPreferredWidth(130);
         table.getColumnModel().getColumn(1).setResizable(true);
@@ -639,8 +777,11 @@ public class WorkflowPanel extends JPanel {
         table.getColumnModel().getColumn(5).setPreferredWidth(130);
         table.getColumnModel().getColumn(5).setResizable(true);
         table.getColumnModel().getColumn(6).setMinWidth(15);
-        table.getColumnModel().getColumn(6).setPreferredWidth(190);
+        table.getColumnModel().getColumn(6).setPreferredWidth(130);
         table.getColumnModel().getColumn(6).setResizable(true);
+        table.getColumnModel().getColumn(7).setMinWidth(15);
+        table.getColumnModel().getColumn(7).setPreferredWidth(190);
+        table.getColumnModel().getColumn(7).setResizable(true);
         tableScroll.setViewportView(table);
         listPanel.add(tableScroll, "Center");
         listActions = new javax.swing.JPanel();
@@ -670,14 +811,26 @@ public class WorkflowPanel extends JPanel {
         openTaskButton.setHorizontalAlignment(0);
         listActions.add(openTaskButton);
         listPanel.add(listActions, "South");
-        tabs.addTab("Daftar Penugasan", listPanel);
+        contentPanel.add(listPanel, "Center");
         editorPanel = new javax.swing.JPanel();
         editorPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         editorPanel.setBackground(new java.awt.Color(255, 255, 255));
         editorPanel.setForeground(new java.awt.Color(15, 23, 42));
         editorPanel.setOpaque(true);
-        editorPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        editorPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
         editorPanel.setLayout(new java.awt.BorderLayout(8, 8));
+        editorNavigation = new javax.swing.JPanel();
+        editorNavigation.setOpaque(false);
+        editorNavigation.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
+        backButton = new javax.swing.JButton();
+        backButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        backButton.setBackground(new java.awt.Color(30, 41, 59));
+        backButton.setForeground(new java.awt.Color(255, 255, 255));
+        backButton.setOpaque(true);
+        backButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        backButton.setText("Kembali ke daftar");
+        editorNavigation.add(backButton);
+        editorPanel.add(editorNavigation, "North");
         formScroll = new javax.swing.JScrollPane();
         formScroll.setFont(new java.awt.Font("Segoe UI", 0, 13));
         formScroll.setBackground(new java.awt.Color(214, 217, 223));
@@ -1266,22 +1419,25 @@ public class WorkflowPanel extends JPanel {
         contextPanel.setOpaque(true);
         contextPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         contextPanel.setLayout(new java.awt.BorderLayout(8, 8));
-        rulesLabel = new javax.swing.JLabel();
-        rulesLabel.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        rulesLabel.setBackground(new java.awt.Color(214, 217, 223));
-        rulesLabel.setForeground(new java.awt.Color(100, 116, 139));
-        rulesLabel.setOpaque(false);
-        rulesLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 14, 0));
-        rulesLabel.setText("<html><div style='width:215px;color:#334155'><b>Penerimaan & Nomor Seri</b><br><br>Nomor seri UPS wajib unik, satu per unit.<br>Foto bukti diperlukan pada laporan staf.<br>Stok bertambah setelah disetujui Admin.</div></html>");
-        rulesLabel.setHorizontalAlignment(10);
-        rulesLabel.setVerticalAlignment(1);
-        contextPanel.add(rulesLabel, "North");
         contextTabs = new javax.swing.JTabbedPane();
         contextTabs.setFont(new java.awt.Font("Segoe UI", 0, 13));
         contextTabs.setBackground(new java.awt.Color(248, 250, 252));
         contextTabs.setForeground(new java.awt.Color(15, 23, 42));
         contextTabs.setPreferredSize(new java.awt.Dimension(300, 220));
         contextTabs.setOpaque(false);
+        instructionsPanel = new javax.swing.JPanel();
+        instructionsPanel.setOpaque(false);
+        instructionsPanel.setLayout(new java.awt.BorderLayout(0, 8));
+        rulesLabel = new javax.swing.JLabel();
+        rulesLabel.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        rulesLabel.setBackground(new java.awt.Color(214, 217, 223));
+        rulesLabel.setForeground(new java.awt.Color(100, 116, 139));
+        rulesLabel.setOpaque(false);
+        rulesLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 4, 2, 4));
+        rulesLabel.setText("<html><div style='width:215px;color:#334155'><b>Penerimaan & Nomor Seri</b><br><br>Nomor seri UPS wajib unik, satu per unit.<br>Foto bukti diperlukan pada laporan staf.<br>Stok bertambah setelah disetujui Admin.</div></html>");
+        rulesLabel.setHorizontalAlignment(10);
+        rulesLabel.setVerticalAlignment(1);
+        instructionsPanel.add(rulesLabel, "North");
         detailsAreaScroll = new javax.swing.JScrollPane();
         detailsAreaScroll.setFont(new java.awt.Font("Segoe UI", 0, 13));
         detailsAreaScroll.setBackground(new java.awt.Color(214, 217, 223));
@@ -1305,7 +1461,8 @@ public class WorkflowPanel extends JPanel {
         detailsArea.setLineWrap(true);
         detailsArea.setWrapStyleWord(true);
         detailsAreaScroll.setViewportView(detailsArea);
-        contextTabs.addTab("Instruksi / FIFO", detailsAreaScroll);
+        instructionsPanel.add(detailsAreaScroll, "Center");
+        contextTabs.addTab("Instruksi", instructionsPanel);
         rackScroll = new javax.swing.JScrollPane();
         rackScroll.setFont(new java.awt.Font("Segoe UI", 0, 13));
         rackScroll.setBackground(new java.awt.Color(214, 217, 223));
@@ -1323,8 +1480,8 @@ public class WorkflowPanel extends JPanel {
         rackTable.setModel(new javax.swing.table.DefaultTableModel(new Object[][]{}, new String[]{"Rak", "Saldo", "Bebas"}) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
-        rackTable.setRowHeight(40);
-        rackTable.setAutoResizeMode(2);
+        rackTable.setRowHeight(32);
+        rackTable.setAutoResizeMode(4);
         rackTable.setShowVerticalLines(false);
         rackTable.setShowHorizontalLines(false);
         rackTable.setSelectionBackground(new java.awt.Color(219, 234, 254));
@@ -1332,17 +1489,16 @@ public class WorkflowPanel extends JPanel {
         rackTable.setGridColor(new java.awt.Color(226, 232, 240));
         rackTable.setFillsViewportHeight(true);
         rackTable.getColumnModel().getColumn(0).setMinWidth(15);
-        rackTable.getColumnModel().getColumn(0).setPreferredWidth(130);
+        rackTable.getColumnModel().getColumn(0).setPreferredWidth(174);
         rackTable.getColumnModel().getColumn(0).setResizable(true);
         rackTable.getColumnModel().getColumn(1).setMinWidth(15);
-        rackTable.getColumnModel().getColumn(1).setPreferredWidth(130);
+        rackTable.getColumnModel().getColumn(1).setPreferredWidth(64);
         rackTable.getColumnModel().getColumn(1).setResizable(true);
         rackTable.getColumnModel().getColumn(2).setMinWidth(15);
-        rackTable.getColumnModel().getColumn(2).setPreferredWidth(130);
+        rackTable.getColumnModel().getColumn(2).setPreferredWidth(64);
         rackTable.getColumnModel().getColumn(2).setResizable(true);
         rackScroll.setViewportView(rackTable);
         contextTabs.addTab("Saldo Rak", rackScroll);
-        contextPanel.add(contextTabs, "Center");
         proofPanel = new javax.swing.JPanel();
         proofPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         proofPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -1370,7 +1526,8 @@ public class WorkflowPanel extends JPanel {
         proofButton.setBorderPainted(true);
         proofButton.setHorizontalAlignment(0);
         proofPanel.add(proofButton, "South");
-        contextPanel.add(proofPanel, "South");
+        contextTabs.addTab("Foto Bukti", proofPanel);
+        contextPanel.add(contextTabs, "Center");
         editorPanel.add(contextPanel, "East");
         actionPanel = new javax.swing.JPanel();
         actionPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
@@ -1445,8 +1602,7 @@ public class WorkflowPanel extends JPanel {
         cancelButton.setHorizontalAlignment(0);
         actionPanel.add(cancelButton);
         editorPanel.add(actionPanel, "South");
-        tabs.addTab("Buat Penugasan", editorPanel);
-        contentPanel.add(tabs, "Center");
+        taskPopup.add(editorPanel, "Center");
         this.add(contentPanel, "Center");
         footerPanel = new javax.swing.JPanel();
         footerPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
@@ -1464,7 +1620,7 @@ public class WorkflowPanel extends JPanel {
         infoLabel.setHorizontalAlignment(10);
         infoLabel.setVerticalAlignment(0);
         footerPanel.add(infoLabel, "South");
-        this.add(footerPanel, "South");
+        taskPopup.add(footerPanel, "South");
     }// </editor-fold>//GEN-END:initComponents
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel headerPanel;
@@ -1472,7 +1628,11 @@ public class WorkflowPanel extends JPanel {
     private javax.swing.JLabel helpLabel;
     private javax.swing.JLabel referenceLabel;
     private javax.swing.JPanel contentPanel;
-    private javax.swing.JTabbedPane tabs;
+    private javax.swing.JPanel taskPopup;
+    private javax.swing.JPanel listHeader;
+    private javax.swing.JLabel listTitle;
+    private javax.swing.JLabel listHelp;
+    private javax.swing.JLabel listStatus;
     private javax.swing.JPanel listPanel;
     private javax.swing.JPanel filterPanel;
     private javax.swing.JLabel searchLabel;
@@ -1486,6 +1646,8 @@ public class WorkflowPanel extends JPanel {
     private javax.swing.JLabel listHint;
     private javax.swing.JButton openTaskButton;
     private javax.swing.JPanel editorPanel;
+    private javax.swing.JPanel editorNavigation;
+    private javax.swing.JButton backButton;
     private javax.swing.JScrollPane formScroll;
     private javax.swing.JPanel formPanel;
     private javax.swing.JPanel fieldGroup0;
@@ -1545,6 +1707,7 @@ public class WorkflowPanel extends JPanel {
     private javax.swing.JPanel contextPanel;
     private javax.swing.JLabel rulesLabel;
     private javax.swing.JTabbedPane contextTabs;
+    private javax.swing.JPanel instructionsPanel;
     private javax.swing.JScrollPane detailsAreaScroll;
     private javax.swing.JTextArea detailsArea;
     private javax.swing.JScrollPane rackScroll;
