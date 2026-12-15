@@ -21,6 +21,16 @@ class DesignerFormsTest {
                     var factory=DocumentBuilderFactory.newInstance();factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
                     Element xml=factory.newDocumentBuilder().parse(path.toFile()).getDocumentElement();
                     verify(xml,form,form);
+                    Element detached=direct(xml,"NonVisualComponents");
+                    if(detached!=null) {
+                        for(Node node=detached.getFirstChild();node!=null;node=node.getNextSibling()) {
+                            if(node instanceof Element child && child.getTagName().equals("Container")) {
+                                JPanel editor=(JPanel)field(form,child.getAttribute("name"));
+                                assertNull(editor.getParent());
+                                verify(child,editor,form);
+                            }
+                        }
+                    }
                 }
             }catch(Exception ex){throw new RuntimeException(ex);}
         });
