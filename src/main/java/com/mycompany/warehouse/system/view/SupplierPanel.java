@@ -11,9 +11,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Arrays;
 import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
+import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
 /**
@@ -21,6 +25,7 @@ import javax.swing.table.TableRowSorter;
  * @author ndesc
  */
 public class SupplierPanel extends javax.swing.JPanel {
+    private final EditorPopup popup;
 
     private int selectedId = -1;
     private TableRowSorter<DefaultTableModel> rowSorter;
@@ -31,12 +36,23 @@ public class SupplierPanel extends javax.swing.JPanel {
     SupplierPanel(boolean load) {
         initComponents();
         WarehouseTheme.install(this);
+        popup = new EditorPopup(this, panel6, jButton5);
+        addButton.addActionListener(event -> {
+            resetFields();
+            openEditor();
+        });
+        DesignerSupport.bindRowEditor(jTable4, this::openEditor, true);
         DesignerSupport.bindMaster(jTable4,formTitleLabel,btnHapus,null);
         setupSearch();
         setupTable();
+        jScrollPane5.getViewport().addChangeListener(event -> updateColumnSizing());
+        fitColumnsToContent();
 
         jTextField8.setText("");
-        if(load)loadData();
+        if (load) {
+            loadData();
+            LiveRefresh.master(this, () -> loadData(true));
+        }
     }
 
     /**
@@ -103,8 +119,8 @@ public class SupplierPanel extends javax.swing.JPanel {
         panel6.setFont(new java.awt.Font("sansserif", 0, 12));
         panel6.setBackground(new java.awt.Color(255, 255, 255));
         panel6.setForeground(new java.awt.Color(0, 0, 0));
-        panel6.setPreferredSize(new java.awt.Dimension(350, 500));
-        panel6.setMinimumSize(new java.awt.Dimension(300, 400));
+        panel6.setPreferredSize(new java.awt.Dimension(520, 630));
+        panel6.setMinimumSize(new java.awt.Dimension(460, 380));
         panel6.setOpaque(true);
         panel6.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         panel6.setLayout(new java.awt.BorderLayout(12, 16));
@@ -129,7 +145,7 @@ public class SupplierPanel extends javax.swing.JPanel {
         label10.setBackground(new java.awt.Color(214, 217, 223));
         label10.setForeground(new java.awt.Color(100, 116, 139));
         label10.setOpaque(false);
-        label10.setText("Isi formulir atau pilih data dari daftar.");
+        label10.setText("Lengkapi nama, kontak, dan alamat pemasok.");
         label10.setHorizontalAlignment(10);
         label10.setVerticalAlignment(0);
         panel7.add(label10, "Center");
@@ -423,7 +439,7 @@ public class SupplierPanel extends javax.swing.JPanel {
         panel19.setBackground(new java.awt.Color(214, 217, 223));
         panel19.setForeground(new java.awt.Color(0, 0, 0));
         panel19.setOpaque(false);
-        panel19.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
+        panel19.setLayout(new java.awt.FlowLayout(2, 8, 0));
         jButton2 = new javax.swing.JButton();
         jButton2.setFont(new java.awt.Font("Segoe UI", 1, 12));
         jButton2.setBackground(new java.awt.Color(37, 99, 235));
@@ -442,7 +458,7 @@ public class SupplierPanel extends javax.swing.JPanel {
         jButton5.setForeground(new java.awt.Color(255, 255, 255));
         jButton5.setOpaque(true);
         jButton5.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        jButton5.setText("Data baru / Batal");
+        jButton5.setText("Batal");
         jButton5.setFocusPainted(true);
         jButton5.setBorderPainted(false);
         jButton5.setHorizontalAlignment(0);
@@ -462,7 +478,6 @@ public class SupplierPanel extends javax.swing.JPanel {
         btnHapus.addActionListener(this::btnHapusActionPerformed);
         panel19.add(btnHapus);
         panel6.add(panel19, "South");
-        panel5.add(panel6, "West");
         panel20 = new javax.swing.JPanel();
         panel20.setFont(new java.awt.Font("sansserif", 0, 12));
         panel20.setBackground(new java.awt.Color(255, 255, 255));
@@ -491,7 +506,7 @@ public class SupplierPanel extends javax.swing.JPanel {
         label23.setBackground(new java.awt.Color(214, 217, 223));
         label23.setForeground(new java.awt.Color(100, 116, 139));
         label23.setOpaque(false);
-        label23.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label23.setText("Klik baris atau tekan Enter untuk mengubah data.");
         label23.setHorizontalAlignment(10);
         label23.setVerticalAlignment(0);
         panel21.add(label23, "Center");
@@ -539,6 +554,17 @@ public class SupplierPanel extends javax.swing.JPanel {
         jTextField8.setColumns(16);
         jTextField8.setHorizontalAlignment(2);
         panel26.add(jTextField8, "Center");
+        addButton = new javax.swing.JButton();
+        addButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        addButton.setBackground(new java.awt.Color(37, 99, 235));
+        addButton.setForeground(new java.awt.Color(255, 255, 255));
+        addButton.setOpaque(true);
+        addButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        addButton.setText("+ Tambah pemasok");
+        addButton.setFocusPainted(true);
+        addButton.setBorderPainted(false);
+        addButton.setHorizontalAlignment(0);
+        panel26.add(addButton, "East");
         panel25.add(panel26, "Center");
         panel24.add(panel25, "North");
         jScrollPane5 = new javax.swing.JScrollPane();
@@ -560,7 +586,7 @@ public class SupplierPanel extends javax.swing.JPanel {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         jTable4.setRowHeight(40);
-        jTable4.setAutoResizeMode(0);
+        jTable4.setAutoResizeMode(4);
         jTable4.setShowVerticalLines(false);
         jTable4.setShowHorizontalLines(true);
         jTable4.setSelectionBackground(new java.awt.Color(219, 234, 254));
@@ -568,22 +594,24 @@ public class SupplierPanel extends javax.swing.JPanel {
         jTable4.setGridColor(new java.awt.Color(226, 232, 240));
         jTable4.setFillsViewportHeight(true);
         jTable4.getColumnModel().getColumn(0).setMinWidth(15);
-        jTable4.getColumnModel().getColumn(0).setPreferredWidth(130);
+        jTable4.getColumnModel().getColumn(0).setMaxWidth(120);
+        jTable4.getColumnModel().getColumn(0).setPreferredWidth(80);
         jTable4.getColumnModel().getColumn(0).setResizable(true);
         jTable4.getColumnModel().getColumn(1).setMinWidth(15);
-        jTable4.getColumnModel().getColumn(1).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(1).setPreferredWidth(224);
         jTable4.getColumnModel().getColumn(1).setResizable(true);
         jTable4.getColumnModel().getColumn(2).setMinWidth(15);
+        jTable4.getColumnModel().getColumn(2).setMaxWidth(160);
         jTable4.getColumnModel().getColumn(2).setPreferredWidth(130);
         jTable4.getColumnModel().getColumn(2).setResizable(true);
         jTable4.getColumnModel().getColumn(3).setMinWidth(15);
-        jTable4.getColumnModel().getColumn(3).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(3).setPreferredWidth(230);
         jTable4.getColumnModel().getColumn(3).setResizable(true);
         jTable4.getColumnModel().getColumn(4).setMinWidth(15);
-        jTable4.getColumnModel().getColumn(4).setPreferredWidth(130);
+        jTable4.getColumnModel().getColumn(4).setPreferredWidth(180);
         jTable4.getColumnModel().getColumn(4).setResizable(true);
         jTable4.getColumnModel().getColumn(5).setMinWidth(15);
-        jTable4.getColumnModel().getColumn(5).setPreferredWidth(190);
+        jTable4.getColumnModel().getColumn(5).setPreferredWidth(260);
         jTable4.getColumnModel().getColumn(5).setResizable(true);
         jScrollPane5.setViewportView(jTable4);
         panel24.add(jScrollPane5, "Center");
@@ -611,7 +639,8 @@ public class SupplierPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        clearForm();
+        popup.close();
+        resetFields();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
@@ -622,13 +651,13 @@ public class SupplierPanel extends javax.swing.JPanel {
     // BUSINESS LOGIC: CRUD Supplier
     // ============================================================
 
-    // Nomor request terakhir: hasil query lama yang datang terlambat diabaikan
-    private int requestTabel = 0;
+    private final LiveRefresh.Query masterQuery = new LiveRefresh.Query();
 
     /** Memuat data supplier di background, lalu menampilkan ke tabel di EDT. */
-    public final void loadData() {
-        final int request = ++requestTabel;
-        UiWorker.run(
+    public final void loadData() { loadData(false); }
+
+    private void loadData(boolean automatic) {
+        masterQuery.run(jTable4, automatic,
                 () -> TableUtil.query(
                         "SELECT id, kode_supplier, nama_supplier, no_telepon, email, kontak_person, alamat "
                         + "FROM suppliers WHERE status_aktif = 1 ORDER BY id ASC",
@@ -642,20 +671,18 @@ public class SupplierPanel extends javax.swing.JPanel {
                             rs.getString("alamat")
                         }),
                 rows -> {
-                    if (request == requestTabel) {
-                        tampilkanData(rows);
-                    }
+                    if (panel6.isShowing()) return;
+                    if (automatic) LiveRefresh.updateRows(jTable4, supplierIds, rows, () -> tampilkanData(rows));
+                    else tampilkanData(rows);
                 },
-                e -> {
-                    if (request == requestTabel) {
-                        JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-                    }
-                });
+                e -> JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage()));
     }
 
     private void tampilkanData(java.util.List<Object[]> rows) {
-        DefaultTableModel model = new DefaultTableModel(
-                new String[]{"Kode", "Nama Supplier", "No. Telepon", "Email", "Kontak Person", "Alamat"}, 0) {
+        TableModel previousModel = jTable4.getModel();
+        String[] headers = new String[previousModel.getColumnCount()];
+        Arrays.setAll(headers, previousModel::getColumnName);
+        DefaultTableModel model = new DefaultTableModel(headers, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
@@ -663,30 +690,48 @@ public class SupplierPanel extends javax.swing.JPanel {
         supplierIds.clear();
         for (Object[] r : rows) {
             supplierIds.add((Integer) r[0]);
-            model.addRow(java.util.Arrays.copyOfRange(r, 1, r.length));
+            model.addRow(Arrays.copyOfRange(r, 1, r.length));
         }
 
         jTable4.setModel(model);
         rowSorter = new TableRowSorter<>(model);
         jTable4.setRowSorter(rowSorter);
+        fitColumnsToContent(); // Ukur semua data sebelum filter agar lebar tetap stabil saat mencari.
         filterTable(); // pertahankan kata kunci pencarian setelah data dimuat ulang
 
-        // Atur lebar kolom proporsional, semua kolom auto-resize
-        jTable4.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
-        int[] weights = {1, 3, 2, 3, 2, 4}; // Kode, Nama, Telp, Email, Kontak, Alamat
-        int totalWeight = 0;
-        for (int w : weights) totalWeight += w;
-        int totalWidth = jScrollPane5.getViewport().getWidth();
-        if (totalWidth <= 0) totalWidth = 700;
-        for (int i = 0; i < weights.length && i < jTable4.getColumnCount(); i++) {
-            jTable4.getColumnModel().getColumn(i).setPreferredWidth(totalWidth * weights[i] / totalWeight);
-        }
-
-        WarehouseTheme.decorateTable(jTable4);
-        revalidate();
-        repaint();
-
         label6.setText("Total " + model.getRowCount() + " data supplier.");
+    }
+
+    private void fitColumnsToContent() {
+        int margin = jTable4.getColumnModel().getColumnMargin() + 4;
+        for (int viewColumn = 0; viewColumn < jTable4.getColumnCount(); viewColumn++) {
+            TableColumn column = jTable4.getColumnModel().getColumn(viewColumn);
+            // Elastic columns use the Designer preferred width as the content measurement limit.
+            int limit = column.getMaxWidth() == Integer.MAX_VALUE ? column.getPreferredWidth() : column.getMaxWidth();
+            TableCellRenderer header = column.getHeaderRenderer();
+            if (header == null) {
+                header = jTable4.getTableHeader().getDefaultRenderer();
+            }
+            int width = header.getTableCellRendererComponent(
+                    jTable4, column.getHeaderValue(), false, false, -1, viewColumn)
+                    .getPreferredSize().width + margin;
+            for (int row = 0; row < jTable4.getRowCount() && width < limit; row++) {
+                int cellWidth = jTable4.prepareRenderer(jTable4.getCellRenderer(row, viewColumn), row, viewColumn)
+                        .getPreferredSize().width + margin;
+                width = Math.max(width, cellWidth);
+            }
+            column.setPreferredWidth(Math.min(limit, width));
+            column.setWidth(column.getPreferredWidth());
+        }
+        updateColumnSizing();
+    }
+
+    private void updateColumnSizing() {
+        int available = jScrollPane5.getViewport().getExtentSize().width;
+        if (available <= 0) return;
+        int mode = available < jTable4.getPreferredSize().width
+                ? javax.swing.JTable.AUTO_RESIZE_OFF : javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS;
+        if (jTable4.getAutoResizeMode() != mode) jTable4.setAutoResizeMode(mode);
     }
 
     private String generateKodeSupplier() {
@@ -706,7 +751,7 @@ public class SupplierPanel extends javax.swing.JPanel {
     }
 
     private void simpanData() {
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
         String nama = jTextField4.getText().trim();
         String alamat = jTextArea2.getText().trim();
         String telepon = jTextField6.getText().trim();
@@ -714,7 +759,7 @@ public class SupplierPanel extends javax.swing.JPanel {
         String kontakPerson = jTextFieldKontak.getText().trim();
 
         if (nama.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama Supplier tidak boleh kosong!");
+            JOptionPane.showMessageDialog(panel6, "Nama Supplier tidak boleh kosong!");
             jTextField4.requestFocus();
             return;
         }
@@ -732,7 +777,7 @@ public class SupplierPanel extends javax.swing.JPanel {
                 ps.setString(5, email);
                 ps.setString(6, kontakPerson);
                 ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "Data supplier berhasil disimpan!");
+                JOptionPane.showMessageDialog(panel6, "Data supplier berhasil disimpan!");
             } else {
                 String sql = "UPDATE suppliers SET nama_supplier=?, alamat=?, no_telepon=?, email=?, kontak_person=?, updated_at=NOW() WHERE id=?";
                 PreparedStatement ps = conn.prepareStatement(sql);
@@ -743,27 +788,51 @@ public class SupplierPanel extends javax.swing.JPanel {
                 ps.setString(5, kontakPerson);
                 ps.setInt(6, selectedId);
                 ps.executeUpdate();
-                JOptionPane.showMessageDialog(this, "Data supplier berhasil diupdate!");
+                JOptionPane.showMessageDialog(panel6, "Data supplier berhasil diupdate!");
             }
             clearForm();
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan data: " + e.getMessage());
+            JOptionPane.showMessageDialog(panel6, "Gagal menyimpan data: " + e.getMessage());
         }
     }
 
     private void hapusData() {
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
-        if(selectedId<0){JOptionPane.showMessageDialog(this,"Pilih data dari tabel.");return;}
-        String reason=JOptionPane.showInputDialog(this,"Alasan penghapusan (riwayat tetap disimpan):");
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
+        if(selectedId<0){JOptionPane.showMessageDialog(panel6,"Pilih data dari tabel.");return;}
+        String reason=JOptionPane.showInputDialog(panel6,"Alasan penghapusan (riwayat tetap disimpan):");
         if(reason==null)return;
         final int id=selectedId;
         var actor=com.mycompany.warehouse.system.service.Session.getUser();
+        setDeactivating(true);
         UiWorker.run(() -> {com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.deactivateMaster(actor,"suppliers",id,reason);return null;},v -> {
+            setDeactivating(false);
             clearForm();JOptionPane.showMessageDialog(this,"Data dinonaktifkan dan alasan penghapusan tercatat.");
-        },ex -> JOptionPane.showMessageDialog(this,ex.getMessage()));
+        }, ex -> {
+            setDeactivating(false);
+            JOptionPane.showMessageDialog(panel6, ex.getMessage());
+        });
+    }
+
+    private void openEditor() {
+        scroll11.getVerticalScrollBar().setValue(0);
+        btnHapus.setVisible(selectedId >= 0);
+        javax.swing.SwingUtilities.invokeLater(() -> jTextField4.requestFocusInWindow());
+        popup.open(formTitleLabel.getText() + " - Pemasok");
+    }
+
+    private void setDeactivating(boolean busy) {
+        btnHapus.setEnabled(!busy);
+        jButton5.setEnabled(!busy);
+        jButton2.setEnabled(!busy);
     }
 
     private void clearForm() {
+        popup.close();
+        resetFields();
+        loadData();
+    }
+
+    private void resetFields() {
         jTable4.clearSelection();
         jTextField4.setText("");
         jTextArea2.setText("");
@@ -772,8 +841,6 @@ public class SupplierPanel extends javax.swing.JPanel {
         jTextFieldKontak.setText("");
         selectedId = -1;
         jButton2.setText("Simpan data");
-        jTextField4.requestFocus();
-        loadData();
     }
 
     // ============================================================
@@ -841,6 +908,7 @@ public class SupplierPanel extends javax.swing.JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addButton;
     private javax.swing.JPanel panel2;
     private javax.swing.JLabel label3;
     private javax.swing.JLabel label4;

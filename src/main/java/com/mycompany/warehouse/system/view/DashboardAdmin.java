@@ -5,10 +5,18 @@
 package com.mycompany.warehouse.system.view;
 
 import com.mycompany.warehouse.system.service.DashboardService;
+import com.mycompany.warehouse.system.service.DashboardService.PendingVerifications;
+import com.mycompany.warehouse.system.service.WorkflowService;
+import com.mycompany.warehouse.system.service.DashboardService.LowStockItem;
 import com.mycompany.warehouse.system.util.Debouncer;
 import com.mycompany.warehouse.system.util.TableUtil;
 import com.mycompany.warehouse.system.util.UiWorker;
+import java.awt.event.HierarchyEvent;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -16,6 +24,8 @@ import javax.swing.JOptionPane;
  */
 public class DashboardAdmin extends javax.swing.JPanel {
     public static DashboardAdmin instance;
+
+    private static final Logger logger = Logger.getLogger(DashboardAdmin.class.getName());
 
     private static final String[] KOLOM_AKTIFITAS =
             {"ID", "Jam", "Aktifitas", "Barang", "Lokasi", "Stok Sebelum", "Stok Sesudah"};
@@ -56,9 +66,8 @@ public class DashboardAdmin extends javax.swing.JPanel {
     private final Debouncer searchActivityDebouncer = new Debouncer(350, this::cariActivity);
     private final Debouncer searchInventoryDebouncer = new Debouncer(350, this::cariInventory);
 
-    // Nomor request terakhir per tabel: hasil query lama yang datang terlambat diabaikan
-    private int requestAktifitas = 0;
-    private int requestInventory = 0;
+    private final LiveRefresh.Query aktifitasQuery = new LiveRefresh.Query();
+    private final LiveRefresh.Query inventoryQuery = new LiveRefresh.Query();
 
     private int currentPageAktifitas = 1;
     private final int dataPerPageAktifitas = 10;
@@ -67,6 +76,10 @@ public class DashboardAdmin extends javax.swing.JPanel {
     private int currentPageInventory = 1;
     private final int dataPerPageInventory = 10;
     private int totalPageInventory = 0;
+
+    private boolean verificationLoading;
+    private boolean lowStockLoading;
+    private List<LowStockItem> lowStockItems;
 
     /**
      * Creates new form DashboardAdmin
@@ -77,8 +90,7 @@ public class DashboardAdmin extends javax.swing.JPanel {
         WarehouseTheme.install(this);
         instance = this;
 
-        // Sembunyikan tombol Cari (search sudah realtime)
-
+        verificationActions.setVisible(false);
 
         // Search realtime (dengan debounce) untuk Aktifitas & Inventory
         TSearchActivity.getDocument().addDocumentListener(TableUtil.onChange(searchActivityDebouncer::trigger));
@@ -92,12 +104,99 @@ public class DashboardAdmin extends javax.swing.JPanel {
         TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY,java.util.List.of()));
         TableUtil.hideColumn(TAktifitas,0);TableUtil.hideColumn(TInventory,0);
 
-        if(load){loadDataAktifitas();loadDataInventory();loadDataCount();}
+        if (load) {
+            loadDataAktifitas();
+            loadDataInventory();
+            loadDataCount();
+
+            LiveRefresh.transactions(this, () -> {
+                loadDataCount(true);
+                loadDataAktifitas(true);
+                loadDataInventory(true);
+                refreshNotifications();
+            });
+            addHierarchyListener(event -> {
+                if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                    refreshNotifications();
+                }
+            });
+        }
     }
 
-    /** Memuat angka kartu ringkasan (1 query, async). */
-    public final void loadDataCount() {
-        UiWorker.run(DashboardService::getAdminCounts, c -> {
+    void onVerification(java.util.function.Consumer<String> open) {
+        outboundButton.addActionListener(e -> open.accept(WorkflowService.KELUAR));
+        inboundButton.addActionListener(e -> open.accept(WorkflowService.MASUK));
+        transferButton.addActionListener(e -> open.accept(WorkflowService.TRANSFER));
+    }
+
+    private void refreshNotifications() {
+        if (!isShowing()) return;
+        loadLowStock();
+        if (verificationLoading) return;
+        verificationLoading = true;
+        UiWorker.run(DashboardService::getPendingVerifications, counts -> {
+            verificationLoading = false;
+            showVerifications(counts);
+        }, error -> {
+            verificationLoading = false;
+            verificationStatus.setText("Status verifikasi belum tersedia. Mencoba lagi...");
+            verificationActions.setVisible(false);
+            logger.log(Level.WARNING, "Gagal memuat status verifikasi", error);
+        });
+    }
+
+    void showVerifications(PendingVerifications counts) {
+        verificationStatus.setText(counts.total() == 0
+                ? "Tidak ada laporan yang menunggu verifikasi."
+                : counts.total() + " laporan menunggu verifikasi");
+        verificationActions.setVisible(counts.total() > 0);
+        showPendingCount(outboundButton, "Barang keluar", counts.outbound());
+        showPendingCount(inboundButton, "Barang masuk", counts.inbound());
+        showPendingCount(transferButton, "Transfer rak", counts.transfer());
+    }
+
+    private void showPendingCount(javax.swing.JButton button, String label, int count) {
+        button.setVisible(count > 0);
+        button.setText(label + " (" + count + ")");
+    }
+
+    private void loadLowStock() {
+        if (lowStockLoading) {
+            return;
+        }
+        lowStockLoading = true;
+        UiWorker.run(DashboardService::getAdminLowStock, items -> {
+            lowStockLoading = false;
+            showLowStock(items);
+        }, error -> {
+            lowStockLoading = false;
+            lowStockStatus.setText("Gagal memperbarui notifikasi stok rendah.");
+            logger.log(Level.WARNING, "Gagal memuat stok rendah", error);
+        });
+    }
+
+    private void showLowStock(List<LowStockItem> items) {
+        if (!items.equals(lowStockItems)) {
+            DefaultTableModel model = (DefaultTableModel) lowStockTable.getModel();
+            model.setRowCount(0);
+            for (LowStockItem item : items) {
+                model.addRow(new Object[]{item.code(), item.name(), item.quantity(), item.unit()});
+            }
+            lowStockItems = items;
+        }
+
+        int limit = DashboardService.ADMIN_LOW_STOCK_LIMIT;
+        lowStockStatus.setText(items.isEmpty()
+                ? "Tidak ada barang dengan stok di bawah " + limit + "."
+                : "%d barang memiliki stok di bawah %d.".formatted(items.size(), limit));
+    }
+
+    private final LiveRefresh.Query countQuery = new LiveRefresh.Query();
+
+    public final void loadDataCount() { loadDataCount(false); }
+
+    private void loadDataCount(boolean automatic) {
+        countQuery.run(this, automatic, DashboardService::getAdminCounts, c -> {
             LUser.setText(String.valueOf(c.users()));
             LItem.setText(String.valueOf(c.items()));
             LSupplier.setText(String.valueOf(c.suppliers()));
@@ -108,40 +207,39 @@ public class DashboardAdmin extends javax.swing.JPanel {
     }
 
     /** Memuat halaman aktifitas saat ini (async). */
-    public final void loadDataAktifitas() {
+    public final void loadDataAktifitas() { loadDataAktifitas(false); }
+
+    private void loadDataAktifitas(boolean automatic) {
         if (!TSearchActivity.getText().trim().isEmpty()) {
-            cariActivity();
+            cariActivity(automatic);
             return;
         }
-        final int request = ++requestAktifitas;
         final int page = currentPageAktifitas;
-        UiWorker.run(
+        aktifitasQuery.run(TAktifitas, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM stock_history",
                         SELECT_AKTIFITAS + " ORDER BY sh.id DESC LIMIT ? OFFSET ?",
                         page, dataPerPageAktifitas, MAP_AKTIFITAS),
                 result -> {
-                    if (request != requestAktifitas) {
-                        return;
-                    }
                     currentPageAktifitas = result.page();
                     totalPageAktifitas = result.totalPages();
                     tampilkanAktifitas(result.rows());
                     LPActivity.setText(TableUtil.pageLabel(currentPageAktifitas, totalPageAktifitas));
                     TableUtil.updatePagination(BPActivity, BNActivity, currentPageAktifitas, totalPageAktifitas);
                 },
-                e -> tampilkanError(request == requestAktifitas, e));
+                this::tampilkanError);
     }
 
-    private void cariActivity() {
+    private void cariActivity() { loadDataAktifitas(); }
+
+    private void cariActivity(boolean automatic) {
         String keyword = TSearchActivity.getText().trim();
         if (keyword.isEmpty()) {
             loadDataAktifitas();
             return;
         }
-        final int request = ++requestAktifitas;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        aktifitasQuery.run(TAktifitas, automatic,
                 () -> TableUtil.query(
                         SELECT_AKTIFITAS + """
                          WHERE sh.jenis_transaksi LIKE ?
@@ -152,30 +250,30 @@ public class DashboardAdmin extends javax.swing.JPanel {
                         """,
                         MAP_AKTIFITAS, pola, pola, pola),
                 rows -> {
-                    if (request != requestAktifitas) {
-                        return;
-                    }
                     tampilkanAktifitas(rows);
                     LPActivity.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPActivity, BNActivity);
                 },
-                e -> tampilkanError(request == requestAktifitas, e));
+                this::tampilkanError);
     }
 
     private void tampilkanAktifitas(java.util.List<Object[]> rows) {
-        TAktifitas.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
-        TableUtil.hideColumn(TAktifitas, 0);
+        LiveRefresh.updateRows(TAktifitas, null, rows, () -> {
+            TAktifitas.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
+            TableUtil.hideColumn(TAktifitas, 0);
+        });
     }
 
     /** Memuat halaman inventory saat ini (async, dengan pagination). */
-    public final void loadDataInventory() {
+    public final void loadDataInventory() { loadDataInventory(false); }
+
+    private void loadDataInventory(boolean automatic) {
         if (!TSearchInventory.getText().trim().isEmpty()) {
-            cariInventory();
+            cariInventory(automatic);
             return;
         }
-        final int request = ++requestInventory;
         final int page = currentPageInventory;
-        UiWorker.run(
+        inventoryQuery.run(TInventory, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM inventory inv "
                         + "INNER JOIN items i ON inv.item_id = i.id "
@@ -183,27 +281,25 @@ public class DashboardAdmin extends javax.swing.JPanel {
                         SELECT_INVENTORY + " ORDER BY inv.id DESC LIMIT ? OFFSET ?",
                         page, dataPerPageInventory, MAP_INVENTORY),
                 result -> {
-                    if (request != requestInventory) {
-                        return;
-                    }
                     currentPageInventory = result.page();
                     totalPageInventory = result.totalPages();
                     tampilkanInventory(result.rows());
                     LPInventory.setText(TableUtil.pageLabel(currentPageInventory, totalPageInventory));
                     TableUtil.updatePagination(BPInventory, BNInventory, currentPageInventory, totalPageInventory);
                 },
-                e -> tampilkanError(request == requestInventory, e));
+                this::tampilkanError);
     }
 
-    private void cariInventory() {
+    private void cariInventory() { loadDataInventory(); }
+
+    private void cariInventory(boolean automatic) {
         String keyword = TSearchInventory.getText().trim();
         if (keyword.isEmpty()) {
             loadDataInventory();
             return;
         }
-        final int request = ++requestInventory;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        inventoryQuery.run(TInventory, automatic,
                 () -> TableUtil.query(
                         SELECT_INVENTORY + """
                          WHERE inv.stok_terkini > 0
@@ -213,25 +309,22 @@ public class DashboardAdmin extends javax.swing.JPanel {
                         """,
                         MAP_INVENTORY, pola, pola),
                 rows -> {
-                    if (request != requestInventory) {
-                        return;
-                    }
                     tampilkanInventory(rows);
                     LPInventory.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPInventory, BNInventory);
                 },
-                e -> tampilkanError(request == requestInventory, e));
+                this::tampilkanError);
     }
 
     private void tampilkanInventory(java.util.List<Object[]> rows) {
-        TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY, rows));
-        TableUtil.hideColumn(TInventory, 0);
+        LiveRefresh.updateRows(TInventory, null, rows, () -> {
+            TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY, rows));
+            TableUtil.hideColumn(TInventory, 0);
+        });
     }
 
-    private void tampilkanError(boolean masihRelevan, Exception e) {
-        if (masihRelevan) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-        }
+    private void tampilkanError(Exception e) {
+        JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -252,7 +345,7 @@ public class DashboardAdmin extends javax.swing.JPanel {
         panel2.setBackground(new java.awt.Color(255, 255, 255));
         panel2.setForeground(new java.awt.Color(0, 0, 0));
         panel2.setOpaque(true);
-        panel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        panel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         panel2.setLayout(new java.awt.BorderLayout(0, 7));
         label3 = new javax.swing.JLabel();
         label3.setFont(new java.awt.Font("Segoe UI", 1, 23));
@@ -263,22 +356,70 @@ public class DashboardAdmin extends javax.swing.JPanel {
         label3.setHorizontalAlignment(10);
         label3.setVerticalAlignment(0);
         panel2.add(label3, "North");
-        label4 = new javax.swing.JLabel();
-        label4.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        label4.setBackground(new java.awt.Color(214, 217, 223));
-        label4.setForeground(new java.awt.Color(100, 116, 139));
-        label4.setOpaque(false);
-        label4.setText("Ringkasan persediaan dan aktivitas operasional gudang.");
-        label4.setHorizontalAlignment(10);
-        label4.setVerticalAlignment(0);
-        panel2.add(label4, "Center");
+        verificationBanner = new javax.swing.JPanel();
+        verificationBanner.setBackground(new java.awt.Color(239, 246, 255));
+        verificationBanner.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 8));
+        verificationBanner.setLayout(new java.awt.BorderLayout(12, 0));
+        verificationStatus = new javax.swing.JLabel();
+        verificationStatus.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        verificationStatus.setForeground(new java.awt.Color(30, 64, 175));
+        verificationStatus.setText("Memuat status verifikasi...");
+        verificationBanner.add(verificationStatus, "Center");
+        verificationActions = new javax.swing.JPanel();
+        verificationActions.setOpaque(false);
+        verificationActions.setLayout(new java.awt.FlowLayout(2, 6, 0));
+        outboundButton = new javax.swing.JButton();
+        outboundButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        outboundButton.setBackground(new java.awt.Color(219, 234, 254));
+        outboundButton.setForeground(new java.awt.Color(30, 64, 175));
+        outboundButton.setOpaque(true);
+        outboundButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        outboundButton.setText("Barang keluar");
+        verificationActions.add(outboundButton);
+        inboundButton = new javax.swing.JButton();
+        inboundButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        inboundButton.setBackground(new java.awt.Color(219, 234, 254));
+        inboundButton.setForeground(new java.awt.Color(30, 64, 175));
+        inboundButton.setOpaque(true);
+        inboundButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        inboundButton.setText("Barang masuk");
+        verificationActions.add(inboundButton);
+        transferButton = new javax.swing.JButton();
+        transferButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        transferButton.setBackground(new java.awt.Color(219, 234, 254));
+        transferButton.setForeground(new java.awt.Color(30, 64, 175));
+        transferButton.setOpaque(true);
+        transferButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        transferButton.setText("Transfer rak");
+        verificationActions.add(transferButton);
+        verificationBanner.add(verificationActions, "East");
+        panel2.add(verificationBanner, "Center");
+        lowStockBanner = new javax.swing.JPanel();
+        lowStockBanner.setBackground(new java.awt.Color(255, 251, 235));
+        lowStockBanner.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 8));
+        lowStockBanner.setLayout(new java.awt.BorderLayout(12, 0));
+        lowStockStatus = new javax.swing.JLabel();
+        lowStockStatus.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        lowStockStatus.setForeground(new java.awt.Color(120, 53, 15));
+        lowStockStatus.setText("Memuat notifikasi stok rendah...");
+        lowStockBanner.add(lowStockStatus, "Center");
+        lowStockDetailsButton = new javax.swing.JButton();
+        lowStockDetailsButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lowStockDetailsButton.setBackground(new java.awt.Color(254, 243, 199));
+        lowStockDetailsButton.setForeground(new java.awt.Color(120, 53, 15));
+        lowStockDetailsButton.setOpaque(true);
+        lowStockDetailsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        lowStockDetailsButton.setText("Lihat daftar");
+        lowStockDetailsButton.addActionListener(this::lowStockDetailsButtonActionPerformed);
+        lowStockBanner.add(lowStockDetailsButton, "East");
+        panel2.add(lowStockBanner, "South");
         this.add(panel2, "North");
         panel5 = new javax.swing.JPanel();
         panel5.setFont(new java.awt.Font("sansserif", 0, 12));
         panel5.setBackground(new java.awt.Color(214, 217, 223));
         panel5.setForeground(new java.awt.Color(0, 0, 0));
         panel5.setOpaque(false);
-        panel5.setLayout(new java.awt.BorderLayout(0, 22));
+        panel5.setLayout(new java.awt.BorderLayout(0, 10));
         panel6 = new javax.swing.JPanel();
         panel6.setFont(new java.awt.Font("sansserif", 0, 12));
         panel6.setBackground(new java.awt.Color(214, 217, 223));
@@ -454,32 +595,6 @@ public class DashboardAdmin extends javax.swing.JPanel {
         panel20.setOpaque(true);
         panel20.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         panel20.setLayout(new java.awt.BorderLayout(12, 16));
-        panel21 = new javax.swing.JPanel();
-        panel21.setFont(new java.awt.Font("sansserif", 0, 12));
-        panel21.setBackground(new java.awt.Color(255, 255, 255));
-        panel21.setForeground(new java.awt.Color(0, 0, 0));
-        panel21.setOpaque(true);
-        panel21.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        panel21.setLayout(new java.awt.BorderLayout(0, 7));
-        label22 = new javax.swing.JLabel();
-        label22.setFont(new java.awt.Font("Segoe UI", 1, 16));
-        label22.setBackground(new java.awt.Color(214, 217, 223));
-        label22.setForeground(new java.awt.Color(15, 23, 42));
-        label22.setOpaque(false);
-        label22.setText("Aktivitas Terbaru");
-        label22.setHorizontalAlignment(10);
-        label22.setVerticalAlignment(0);
-        panel21.add(label22, "North");
-        label23 = new javax.swing.JLabel();
-        label23.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        label23.setBackground(new java.awt.Color(214, 217, 223));
-        label23.setForeground(new java.awt.Color(100, 116, 139));
-        label23.setOpaque(false);
-        label23.setText("Cari data atau pilih baris untuk melihat rinciannya.");
-        label23.setHorizontalAlignment(10);
-        label23.setVerticalAlignment(0);
-        panel21.add(label23, "Center");
-        panel20.add(panel21, "North");
         panel24 = new javax.swing.JPanel();
         panel24.setFont(new java.awt.Font("sansserif", 0, 12));
         panel24.setBackground(new java.awt.Color(214, 217, 223));
@@ -547,7 +662,7 @@ public class DashboardAdmin extends javax.swing.JPanel {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         TAktifitas.setRowHeight(40);
-        TAktifitas.setAutoResizeMode(0);
+        TAktifitas.setAutoResizeMode(4);
         TAktifitas.setShowVerticalLines(false);
         TAktifitas.setShowHorizontalLines(true);
         TAktifitas.setSelectionBackground(new java.awt.Color(219, 234, 254));
@@ -634,32 +749,6 @@ public class DashboardAdmin extends javax.swing.JPanel {
         panel30.setOpaque(true);
         panel30.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         panel30.setLayout(new java.awt.BorderLayout(12, 16));
-        panel31 = new javax.swing.JPanel();
-        panel31.setFont(new java.awt.Font("sansserif", 0, 12));
-        panel31.setBackground(new java.awt.Color(255, 255, 255));
-        panel31.setForeground(new java.awt.Color(0, 0, 0));
-        panel31.setOpaque(true);
-        panel31.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        panel31.setLayout(new java.awt.BorderLayout(0, 7));
-        label32 = new javax.swing.JLabel();
-        label32.setFont(new java.awt.Font("Segoe UI", 1, 16));
-        label32.setBackground(new java.awt.Color(214, 217, 223));
-        label32.setForeground(new java.awt.Color(15, 23, 42));
-        label32.setOpaque(false);
-        label32.setText("Inventaris");
-        label32.setHorizontalAlignment(10);
-        label32.setVerticalAlignment(0);
-        panel31.add(label32, "North");
-        label33 = new javax.swing.JLabel();
-        label33.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        label33.setBackground(new java.awt.Color(214, 217, 223));
-        label33.setForeground(new java.awt.Color(100, 116, 139));
-        label33.setOpaque(false);
-        label33.setText("Cari data atau pilih baris untuk melihat rinciannya.");
-        label33.setHorizontalAlignment(10);
-        label33.setVerticalAlignment(0);
-        panel31.add(label33, "Center");
-        panel30.add(panel31, "North");
         panel34 = new javax.swing.JPanel();
         panel34.setFont(new java.awt.Font("sansserif", 0, 12));
         panel34.setBackground(new java.awt.Color(214, 217, 223));
@@ -795,6 +884,29 @@ public class DashboardAdmin extends javax.swing.JPanel {
         panel38.add(panel39, "East");
         panel30.add(panel38, "South");
         tabs19.addTab("Inventaris", panel30);
+        lowStockScrollPane = new javax.swing.JScrollPane();
+        lowStockScrollPane.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
+        lowStockTable = new javax.swing.JTable();
+        lowStockTable.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        lowStockTable.setBackground(new java.awt.Color(255, 255, 255));
+        lowStockTable.setForeground(new java.awt.Color(15, 23, 42));
+        lowStockTable.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][]{},
+                new String[]{"Kode Barang", "Nama Barang", "Total Stok", "Satuan"}) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
+        lowStockTable.setRowHeight(40);
+        lowStockTable.setShowVerticalLines(false);
+        lowStockTable.setShowHorizontalLines(true);
+        lowStockTable.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        lowStockTable.setSelectionForeground(new java.awt.Color(15, 23, 42));
+        lowStockTable.setGridColor(new java.awt.Color(226, 232, 240));
+        lowStockTable.setFillsViewportHeight(true);
+        lowStockScrollPane.setViewportView(lowStockTable);
+        tabs19.addTab("Stok Rendah", lowStockScrollPane);
         panel5.add(tabs19, "Center");
         this.add(panel5, "Center");
     }// </editor-fold>//GEN-END:initComponents
@@ -835,11 +947,23 @@ public class DashboardAdmin extends javax.swing.JPanel {
         cariActivity();
     }//GEN-LAST:event_BSearchActivityActionPerformed
 
+    private void lowStockDetailsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lowStockDetailsButtonActionPerformed
+        tabs19.setSelectedComponent(lowStockScrollPane);
+    }//GEN-LAST:event_lowStockDetailsButtonActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel panel2;
     private javax.swing.JLabel label3;
-    private javax.swing.JLabel label4;
+    private javax.swing.JPanel verificationBanner;
+    private javax.swing.JLabel verificationStatus;
+    private javax.swing.JPanel verificationActions;
+    private javax.swing.JButton outboundButton;
+    private javax.swing.JButton inboundButton;
+    private javax.swing.JButton transferButton;
+    private javax.swing.JPanel lowStockBanner;
+    private javax.swing.JLabel lowStockStatus;
+    private javax.swing.JButton lowStockDetailsButton;
     private javax.swing.JPanel panel5;
     private javax.swing.JPanel panel6;
     private javax.swing.JPanel panel7;
@@ -862,9 +986,6 @@ public class DashboardAdmin extends javax.swing.JPanel {
     private javax.swing.JLabel LBarangKeluar;
     private javax.swing.JTabbedPane tabs19;
     private javax.swing.JPanel panel20;
-    private javax.swing.JPanel panel21;
-    private javax.swing.JLabel label22;
-    private javax.swing.JLabel label23;
     private javax.swing.JPanel panel24;
     private javax.swing.JPanel panel25;
     private javax.swing.JPanel panel26;
@@ -878,9 +999,6 @@ public class DashboardAdmin extends javax.swing.JPanel {
     private javax.swing.JButton BPActivity;
     private javax.swing.JButton BNActivity;
     private javax.swing.JPanel panel30;
-    private javax.swing.JPanel panel31;
-    private javax.swing.JLabel label32;
-    private javax.swing.JLabel label33;
     private javax.swing.JPanel panel34;
     private javax.swing.JPanel panel35;
     private javax.swing.JPanel panel36;
@@ -893,5 +1011,7 @@ public class DashboardAdmin extends javax.swing.JPanel {
     private javax.swing.JPanel panel39;
     private javax.swing.JButton BPInventory;
     private javax.swing.JButton BNInventory;
+    private javax.swing.JScrollPane lowStockScrollPane;
+    private javax.swing.JTable lowStockTable;
     // End of variables declaration//GEN-END:variables
 }

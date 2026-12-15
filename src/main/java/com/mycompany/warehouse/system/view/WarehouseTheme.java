@@ -23,7 +23,11 @@ final class WarehouseTheme {
 
     /** Installs painting behavior only. Editable bean properties and layouts stay in .form. */
     static void install(Component component) {
-        if(component instanceof JButton button)installButton(button);
+        install(component, false);
+    }
+
+    static void install(Component component, boolean neutralDisabledButtons) {
+        if(component instanceof JButton button)installButton(button, neutralDisabledButtons);
         if(component instanceof JTable table){DesignerSupport.preserveColumnSettings(table);decorateTable(table);return;}
         if(component instanceof JTabbedPane pane)installTabs(pane);
         if(component instanceof JScrollPane scroll) {
@@ -33,7 +37,7 @@ final class WarehouseTheme {
         }
         if(component instanceof JComboBox<?> || component instanceof JSpinner || component instanceof javax.swing.text.JTextComponent
                 || component instanceof JScrollBar || component instanceof com.toedter.calendar.JDateChooser)return;
-        if(component instanceof Container parent)for(Component child:parent.getComponents())install(child);
+        if(component instanceof Container parent)for(Component child:parent.getComponents())install(child, neutralDisabledButtons);
     }
 
     private static void installTabs(JTabbedPane pane) {
@@ -45,16 +49,32 @@ final class WarehouseTheme {
         });
     }
 
-    private static void installButton(JButton button) {
+    private static void installButton(JButton button, boolean neutralDisabledButtons) {
         button.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override public void update(Graphics g, JComponent component) {
+                if (neutralDisabledButtons && !component.isEnabled() && component.isOpaque()) {
+                    g.setColor(new Color(226, 232, 240));
+                    g.fillRect(0, 0, component.getWidth(), component.getHeight());
+                    paint(g, component);
+                } else {
+                    super.update(g, component);
+                }
+            }
+
             @Override protected void paintText(Graphics g,JComponent component,Rectangle bounds,String text) {
                 if(component.isEnabled()){super.paintText(g,component,bounds,text);return;}
                 Color background=component.getBackground();
-                g.setColor(background.getRed()+background.getGreen()+background.getBlue()>600?MUTED:new Color(203,213,225));
+                g.setColor(neutralDisabledButtons || background.getRed()+background.getGreen()+background.getBlue()>600?MUTED:new Color(203,213,225));
                 javax.swing.plaf.basic.BasicGraphicsUtils.drawStringUnderlineCharAt(g,text,-1,bounds.x,
                         bounds.y+g.getFontMetrics().getAscent());
             }
         });
+        if (neutralDisabledButtons) {
+            boolean paintBorder = button.isBorderPainted();
+            button.addPropertyChangeListener("enabled",
+                    event -> button.setBorderPainted(paintBorder && button.isEnabled()));
+            button.setBorderPainted(paintBorder && button.isEnabled());
+        }
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
@@ -85,6 +105,8 @@ final class WarehouseTheme {
                                 : status.equals("DITOLAK") || status.equals("DIBATALKAN") ? new Color(190, 18, 60) : GREEN);
                     }
                 }
+                setToolTipText(value != null && getPreferredSize().width > t.getCellRect(row, column, false).width
+                        ? getText() : null);
                 return this;
             }
         });
