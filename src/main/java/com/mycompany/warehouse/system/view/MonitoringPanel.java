@@ -21,6 +21,9 @@ public class MonitoringPanel extends JPanel {
     private boolean busy;
     private String loadedType;
     private String loadedFilter;
+    private record Filter(String type, LocalDate from, LocalDate to, String search) {}
+    private Filter applied;
+    private final LiveRefresh.Query reportQuery = new LiveRefresh.Query();
     public MonitoringPanel() {this(null);}
     public MonitoringPanel(User actor) {
         this.actor=actor;initComponents();
@@ -38,7 +41,11 @@ public class MonitoringPanel extends JPanel {
         serialButton.addActionListener(e -> registerSerials());
         serialButton.setVisible(actor!=null && "admin".equalsIgnoreCase(actor.getRole()));
         configurePresentation();
-        controls();if(actor!=null)refresh();
+        controls();
+        if (actor != null) {
+            refresh();
+            LiveRefresh.transactions(this, this::refreshReport);
+        }
     }
     private void configurePresentation() {
         WarehouseTheme.install(this);
@@ -57,13 +64,34 @@ public class MonitoringPanel extends JPanel {
             LocalDate from=new java.sql.Date(fromInput.getDate().getTime()).toLocalDate();
             LocalDate to=new java.sql.Date(toInput.getDate().getTime()).toLocalDate();
             busy=true;controls();infoLabel.setText("Memuat data...");
-            UiWorker.run(() -> WorkflowService.INSTANCE.report(actor,type,from,to,search), result -> {
+            reportQuery.run(table, false, () -> WorkflowService.INSTANCE.report(actor,type,from,to,search), result -> {
+                applied = new Filter(type,from,to,search);
                 report=result;loadedType=type;table.setModel(TableUtil.readOnlyModel(result.columns(),result.rows()));
                 loadedFilter=(type.startsWith("Status")||type.startsWith("Riwayat")?"Periode "+from+" s.d. "+to:"Kondisi terkini")+" | Pencarian: "+(search.isBlank()?"semua":search);
                 busy=false;controls();infoLabel.setText(result.rows().size()+" baris | "+type+" | Tanggal memfilter riwayat; saldo dan seri menampilkan kondisi terkini.");
             },ex->{busy=false;controls();error(ex);});
         }catch(Exception ex){error(ex);}
     }
+    private void refreshReport() {
+        if (busy || applied == null) return;
+        Filter filter = applied;
+        reportQuery.run(table, true, () -> WorkflowService.INSTANCE.report(actor,
+                filter.type(), filter.from(), filter.to(), filter.search()), result -> {
+            if (busy || filter != applied) return;
+            // A product can occupy multiple racks, and timestamps can repeat in history.
+            int keyColumns = switch (filter.type()) {
+                case "Stok per rak" -> 2;
+                case "Riwayat stok", "Riwayat aktivitas" -> result.columns().length;
+                default -> 1;
+            };
+            LiveRefresh.updateRows(table, null, result.rows(), keyColumns, () -> {
+                report = result;
+                table.setModel(TableUtil.readOnlyModel(result.columns(),result.rows()));
+                infoLabel.setText(result.rows().size()+" baris | "+loadedType+" | Tanggal memfilter riwayat; saldo dan seri menampilkan kondisi terkini.");
+            });
+        }, null);
+    }
+
     private void registerSerials() {
         if(table.getSelectedRow()<0 || report==null || !"Batch FIFO".equals(loadedType))return;
         int row=table.convertRowIndexToModel(table.getSelectedRow());long batch=((Number)report.rows().get(row)[0]).longValue();
@@ -183,7 +211,7 @@ public class MonitoringPanel extends JPanel {
         panel10.setBackground(new java.awt.Color(214, 217, 223));
         panel10.setForeground(new java.awt.Color(0, 0, 0));
         panel10.setOpaque(false);
-        panel10.setLayout(new java.awt.GridLayout(2, 1, 0, 12));
+        panel10.setLayout(new java.awt.GridLayout(3, 1, 0, 12));
         panel11 = new javax.swing.JPanel();
         panel11.setFont(new java.awt.Font("sansserif", 0, 12));
         panel11.setBackground(new java.awt.Color(214, 217, 223));
@@ -283,6 +311,46 @@ public class MonitoringPanel extends JPanel {
         refreshButton.setHorizontalAlignment(0);
         panel13.add(refreshButton, "East");
         panel10.add(panel13);
+        actionsPanel = new javax.swing.JPanel();
+        actionsPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        actionsPanel.setBackground(new java.awt.Color(255, 255, 255));
+        actionsPanel.setForeground(new java.awt.Color(15, 23, 42));
+        actionsPanel.setOpaque(true);
+        actionsPanel.setLayout(new java.awt.FlowLayout(0, 8, 4));
+        exportButton = new javax.swing.JButton();
+        exportButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        exportButton.setBackground(new java.awt.Color(30, 41, 59));
+        exportButton.setForeground(new java.awt.Color(255, 255, 255));
+        exportButton.setOpaque(true);
+        exportButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        exportButton.setText("Ekspor CSV");
+        exportButton.setFocusPainted(true);
+        exportButton.setBorderPainted(true);
+        exportButton.setHorizontalAlignment(0);
+        actionsPanel.add(exportButton);
+        printButton = new javax.swing.JButton();
+        printButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        printButton.setBackground(new java.awt.Color(37, 99, 235));
+        printButton.setForeground(new java.awt.Color(255, 255, 255));
+        printButton.setOpaque(true);
+        printButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        printButton.setText("Cetak / Tinjau laporan");
+        printButton.setFocusPainted(true);
+        printButton.setBorderPainted(true);
+        printButton.setHorizontalAlignment(0);
+        actionsPanel.add(printButton);
+        serialButton = new javax.swing.JButton();
+        serialButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        serialButton.setBackground(new java.awt.Color(8, 145, 178));
+        serialButton.setForeground(new java.awt.Color(255, 255, 255));
+        serialButton.setOpaque(true);
+        serialButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(8, 145, 178), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        serialButton.setText("Daftarkan seri saldo awal");
+        serialButton.setFocusPainted(true);
+        serialButton.setBorderPainted(true);
+        serialButton.setHorizontalAlignment(0);
+        actionsPanel.add(serialButton);
+        panel10.add(actionsPanel);
         panel9.add(panel10, "North");
         tableScroll = new javax.swing.JScrollPane();
         tableScroll.setFont(new java.awt.Font("Segoe UI", 0, 13));
@@ -327,46 +395,6 @@ public class MonitoringPanel extends JPanel {
         infoLabel.setHorizontalAlignment(10);
         infoLabel.setVerticalAlignment(0);
         panel15.add(infoLabel, "North");
-        actionsPanel = new javax.swing.JPanel();
-        actionsPanel.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        actionsPanel.setBackground(new java.awt.Color(255, 255, 255));
-        actionsPanel.setForeground(new java.awt.Color(15, 23, 42));
-        actionsPanel.setOpaque(true);
-        actionsPanel.setLayout(new java.awt.FlowLayout(0, 8, 4));
-        exportButton = new javax.swing.JButton();
-        exportButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        exportButton.setBackground(new java.awt.Color(30, 41, 59));
-        exportButton.setForeground(new java.awt.Color(255, 255, 255));
-        exportButton.setOpaque(true);
-        exportButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        exportButton.setText("Ekspor CSV");
-        exportButton.setFocusPainted(true);
-        exportButton.setBorderPainted(true);
-        exportButton.setHorizontalAlignment(0);
-        actionsPanel.add(exportButton);
-        printButton = new javax.swing.JButton();
-        printButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        printButton.setBackground(new java.awt.Color(37, 99, 235));
-        printButton.setForeground(new java.awt.Color(255, 255, 255));
-        printButton.setOpaque(true);
-        printButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        printButton.setText("Cetak / Tinjau laporan");
-        printButton.setFocusPainted(true);
-        printButton.setBorderPainted(true);
-        printButton.setHorizontalAlignment(0);
-        actionsPanel.add(printButton);
-        serialButton = new javax.swing.JButton();
-        serialButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        serialButton.setBackground(new java.awt.Color(8, 145, 178));
-        serialButton.setForeground(new java.awt.Color(255, 255, 255));
-        serialButton.setOpaque(true);
-        serialButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(8, 145, 178), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        serialButton.setText("Daftarkan seri saldo awal");
-        serialButton.setFocusPainted(true);
-        serialButton.setBorderPainted(true);
-        serialButton.setHorizontalAlignment(0);
-        actionsPanel.add(serialButton);
-        panel15.add(actionsPanel, "Center");
         openingLabel = new javax.swing.JLabel();
         openingLabel.setFont(new java.awt.Font("Segoe UI", 0, 11));
         openingLabel.setBackground(new java.awt.Color(214, 217, 223));

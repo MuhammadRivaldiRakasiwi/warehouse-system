@@ -20,6 +20,7 @@ import javax.swing.JOptionPane;
  * @author ndesc
  */
 public class BarangPanel extends javax.swing.JPanel {
+    private final EditorPopup popup;
     private int selectedId = -1;
 
     private static final String[] KOLOM = {"ID", "Kode", "Nama", "Kategori", "Satuan"};
@@ -33,8 +34,7 @@ public class BarangPanel extends javax.swing.JPanel {
 
     // Search dijalankan 350 ms setelah user berhenti mengetik (bukan per huruf)
     private final Debouncer searchDebouncer = new Debouncer(350, this::cariBarang);
-    // Nomor request terakhir: hasil query lama yang datang terlambat diabaikan
-    private int requestTabel = 0;
+    private final LiveRefresh.Query tabelQuery = new LiveRefresh.Query();
 
     private int currentPage = 1;
     private final int dataPerPage = 10;
@@ -46,20 +46,24 @@ public class BarangPanel extends javax.swing.JPanel {
     BarangPanel(boolean load) {
         initComponents();
         WarehouseTheme.install(this);
+        popup = new EditorPopup(this, panel6, btnReset);
+        addButton.addActionListener(event -> {
+            resetFields();
+            openEditor();
+        });
+        DesignerSupport.bindRowEditor(tableBarang, () -> tableBarangMouseClicked(null), false);
         DesignerSupport.bindMaster(tableBarang,formTitleLabel,btnDelete,btnEdit);
         tableBarang.setModel(TableUtil.readOnlyModel(KOLOM,java.util.List.of()));
         TableUtil.hideColumn(tableBarang,0);
 
-        tableBarang.addKeyListener(new java.awt.event.KeyAdapter() {
-            @Override public void keyReleased(java.awt.event.KeyEvent event) {
-                if(java.util.Set.of(java.awt.event.KeyEvent.VK_UP,java.awt.event.KeyEvent.VK_DOWN,
-                        java.awt.event.KeyEvent.VK_HOME,java.awt.event.KeyEvent.VK_END).contains(event.getKeyCode()))tableBarangMouseClicked(null);
-            }
-        });
+        tableBarang.getSelectionModel().addListSelectionListener(event -> selectedId = -1);
         // Search realtime (dengan debounce), termasuk saat paste
         TSearchBarang.getDocument().addDocumentListener(TableUtil.onChange(searchDebouncer::trigger));
         TableUtil.disablePagination(BPBarang, BNBarang);
-        if(load)loadData();
+        if (load) {
+            loadData();
+            LiveRefresh.master(this, () -> loadData(true));
+        }
     }
 
     public javax.swing.JScrollPane asScrollable() {
@@ -71,15 +75,16 @@ public class BarangPanel extends javax.swing.JPanel {
         return sp;
     }
 
-    private void cariBarang() {
+    private void cariBarang() { loadData(); }
+
+    private void cariBarang(boolean automatic) {
         String keyword = TSearchBarang.getText().trim();
         if (keyword.isEmpty()) {
             loadData();
             return;
         }
-        final int request = ++requestTabel;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        tabelQuery.run(tableBarang, automatic,
                 () -> TableUtil.query("""
                         SELECT id, kode_item, nama_item, kategori, satuan
                         FROM items
@@ -89,25 +94,23 @@ public class BarangPanel extends javax.swing.JPanel {
                         LIMIT 50
                         """, MAP_BARANG, pola, pola, pola, pola),
                 rows -> {
-                    if (request != requestTabel) {
-                        return;
-                    }
                     tampilkanTabel(rows);
                     LPBarang.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPBarang, BNBarang);
                 },
-                e -> tampilkanError(request == requestTabel, e));
+                this::tampilkanError);
     }
 
     /** Memuat halaman data barang saat ini (async). Jika kolom search terisi, menjalankan pencarian. */
-    public final void loadData() {
+    public final void loadData() { loadData(false); }
+
+    private void loadData(boolean automatic) {
         if (!TSearchBarang.getText().trim().isEmpty()) {
-            cariBarang();
+            cariBarang(automatic);
             return;
         }
-        final int request = ++requestTabel;
         final int page = currentPage;
-        UiWorker.run(
+        tabelQuery.run(tableBarang, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM items WHERE status_aktif = 1",
                         """
@@ -119,27 +122,25 @@ public class BarangPanel extends javax.swing.JPanel {
                         """,
                         page, dataPerPage, MAP_BARANG),
                 result -> {
-                    if (request != requestTabel) {
-                        return;
-                    }
                     currentPage = result.page();
                     totalPage = result.totalPages();
                     tampilkanTabel(result.rows());
                     LPBarang.setText(TableUtil.pageLabel(currentPage, totalPage));
                     TableUtil.updatePagination(BPBarang, BNBarang, currentPage, totalPage);
                 },
-                e -> tampilkanError(request == requestTabel, e));
+                this::tampilkanError);
     }
 
     private void tampilkanTabel(List<Object[]> rows) {
-        tableBarang.setModel(TableUtil.readOnlyModel(KOLOM, rows));
-        TableUtil.hideColumn(tableBarang, 0);
+        if (panel6.isShowing()) return;
+        LiveRefresh.updateRows(tableBarang, null, rows, () -> {
+            tableBarang.setModel(TableUtil.readOnlyModel(KOLOM, rows));
+            TableUtil.hideColumn(tableBarang, 0);
+        });
     }
 
-    private void tampilkanError(boolean masihRelevan, Exception e) {
-        if (masihRelevan) {
-            JOptionPane.showMessageDialog(javax.swing.SwingUtilities.getWindowAncestor(this), e.getMessage());
-        }
+    private void tampilkanError(Exception e) {
+        JOptionPane.showMessageDialog(javax.swing.SwingUtilities.getWindowAncestor(this), e.getMessage());
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -191,8 +192,8 @@ public class BarangPanel extends javax.swing.JPanel {
         panel6.setFont(new java.awt.Font("sansserif", 0, 12));
         panel6.setBackground(new java.awt.Color(255, 255, 255));
         panel6.setForeground(new java.awt.Color(0, 0, 0));
-        panel6.setPreferredSize(new java.awt.Dimension(350, 500));
-        panel6.setMinimumSize(new java.awt.Dimension(300, 400));
+        panel6.setPreferredSize(new java.awt.Dimension(520, 730));
+        panel6.setMinimumSize(new java.awt.Dimension(460, 380));
         panel6.setOpaque(true);
         panel6.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225), 1, false), javax.swing.BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         panel6.setLayout(new java.awt.BorderLayout(12, 16));
@@ -217,7 +218,7 @@ public class BarangPanel extends javax.swing.JPanel {
         label9.setBackground(new java.awt.Color(214, 217, 223));
         label9.setForeground(new java.awt.Color(100, 116, 139));
         label9.setOpaque(false);
-        label9.setText("Isi formulir atau pilih data dari daftar.");
+        label9.setText("Lengkapi identitas, ukuran, dan batas stok barang.");
         label9.setHorizontalAlignment(10);
         label9.setVerticalAlignment(0);
         panel7.add(label9, "Center");
@@ -613,7 +614,7 @@ public class BarangPanel extends javax.swing.JPanel {
         panel21.setBackground(new java.awt.Color(214, 217, 223));
         panel21.setForeground(new java.awt.Color(0, 0, 0));
         panel21.setOpaque(false);
-        panel21.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
+        panel21.setLayout(new java.awt.FlowLayout(2, 8, 0));
         btnSimpan = new javax.swing.JButton();
         btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnSimpan.setBackground(new java.awt.Color(37, 99, 235));
@@ -644,7 +645,7 @@ public class BarangPanel extends javax.swing.JPanel {
         btnReset.setForeground(new java.awt.Color(255, 255, 255));
         btnReset.setOpaque(true);
         btnReset.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(30, 41, 59), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
-        btnReset.setText("Data baru / Batal");
+        btnReset.setText("Batal");
         btnReset.setFocusPainted(true);
         btnReset.setBorderPainted(false);
         btnReset.setHorizontalAlignment(0);
@@ -664,7 +665,6 @@ public class BarangPanel extends javax.swing.JPanel {
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         panel21.add(btnDelete);
         panel6.add(panel21, "South");
-        panel5.add(panel6, "West");
         panel22 = new javax.swing.JPanel();
         panel22.setFont(new java.awt.Font("sansserif", 0, 12));
         panel22.setBackground(new java.awt.Color(255, 255, 255));
@@ -693,7 +693,7 @@ public class BarangPanel extends javax.swing.JPanel {
         label25.setBackground(new java.awt.Color(214, 217, 223));
         label25.setForeground(new java.awt.Color(100, 116, 139));
         label25.setOpaque(false);
-        label25.setText("Cari data atau pilih baris untuk melihat rinciannya.");
+        label25.setText("Klik baris atau tekan Enter untuk mengubah data.");
         label25.setHorizontalAlignment(10);
         label25.setVerticalAlignment(0);
         panel23.add(label25, "Center");
@@ -745,6 +745,17 @@ public class BarangPanel extends javax.swing.JPanel {
             @Override public void keyReleased(java.awt.event.KeyEvent evt) { TSearchBarangKeyReleased(evt); }
         });
         panel28.add(TSearchBarang, "Center");
+        addButton = new javax.swing.JButton();
+        addButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        addButton.setBackground(new java.awt.Color(37, 99, 235));
+        addButton.setForeground(new java.awt.Color(255, 255, 255));
+        addButton.setOpaque(true);
+        addButton.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(37, 99, 235), 1, false), javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        addButton.setText("+ Tambah barang");
+        addButton.setFocusPainted(true);
+        addButton.setBorderPainted(false);
+        addButton.setHorizontalAlignment(0);
+        panel28.add(addButton, "East");
         panel27.add(panel28, "Center");
         panel26.add(panel27, "North");
         jScrollPane2 = new javax.swing.JScrollPane();
@@ -766,7 +777,7 @@ public class BarangPanel extends javax.swing.JPanel {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         tableBarang.setRowHeight(40);
-        tableBarang.setAutoResizeMode(0);
+        tableBarang.setAutoResizeMode(4);
         tableBarang.setShowVerticalLines(false);
         tableBarang.setShowHorizontalLines(true);
         tableBarang.setSelectionBackground(new java.awt.Color(219, 234, 254));
@@ -915,26 +926,26 @@ private String generateKodeItem(Connection conn)
     );
 }
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
         // --- 1. VALIDASI INPUT TIDAK BOLEH KOSONG ---
             if (inputNama.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Nama barang tidak boleh kosong!");
+                JOptionPane.showMessageDialog(panel6, "Nama barang tidak boleh kosong!");
                 inputNama.requestFocus(); // Arahkan kursor ke input yang kosong
                 return;
             }
 
             if (inputSatuan.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Satuan barang tidak boleh kosong! (Contoh: Pcs, Box)");
+                JOptionPane.showMessageDialog(panel6, "Satuan barang tidak boleh kosong! (Contoh: Pcs, Box)");
                 inputSatuan.requestFocus();
                 return;
             }
 
             // Validasi tambahan: Cek jika JSpinner masih bernilai 0 (Opsional)
             if ((int) inputMinimumStok.getValue() <= 0) {
-                int opsi = JOptionPane.showConfirmDialog(this, 
+                int opsi = JOptionPane.showConfirmDialog(panel6,
                     "Minimum stok bernilai 0 atau kurang. Tetap simpan?", 
                     "Peringatan", JOptionPane.YES_NO_OPTION);
-                if (opsi == JOptionPane.NO_OPTION) return;
+                if (opsi != JOptionPane.YES_OPTION) return;
             }
 
             // --- 2. PROSES DATABASE ---
@@ -962,27 +973,27 @@ private String generateKodeItem(Connection conn)
                     ps.setInt(10, 1); // status_aktif default 1
 
                     ps.executeUpdate();
-                    JOptionPane.showMessageDialog(this, "Data Berhasil Disimpan dengan Kode: " + kodeOtomatis);
+                    JOptionPane.showMessageDialog(panel6, "Data Berhasil Disimpan dengan Kode: " + kodeOtomatis);
 
                     clearForm(); // Mengosongkan form + refresh JTable (async)
                 }
             } catch (SQLException e) {
-                JOptionPane.showMessageDialog(this, "Gagal simpan ke Database: " + e.getMessage());
+                JOptionPane.showMessageDialog(panel6, "Gagal simpan ke Database: " + e.getMessage());
             }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
       // 1. Validasi: Pastikan ada data yang dipilih (ID tidak -1)
         if (selectedId == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih data di tabel yang ingin diubah!");
+            JOptionPane.showMessageDialog(panel6, "Pilih data di tabel yang ingin diubah!");
             return;
         }
 
         // 2. Validasi input kosong
         if (inputNama.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama tidak boleh kosong!");
+            JOptionPane.showMessageDialog(panel6, "Nama tidak boleh kosong!");
             return;
         }
 
@@ -1009,37 +1020,37 @@ private String generateKodeItem(Connection conn)
             // 4. Eksekusi Update
             int rowsUpdated = ps.executeUpdate();
             if (rowsUpdated > 0) {
-                JOptionPane.showMessageDialog(this, "Data berhasil diperbarui!");
+                JOptionPane.showMessageDialog(panel6, "Data berhasil diperbarui!");
 
                 // 5. Kembalikan kondisi form
-                clearForm();    // Fungsi untuk mengosongkan input
-         
-              
-                // 3. ATUR STATUS TOMBOL
-                btnSimpan.setEnabled(true); // Mematikan tombol Simpan
-                btnEdit.setEnabled(false);    // Pastikan tombol Edit menyala
+                clearForm();
             }
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Error Update: " + e.getMessage());
+            JOptionPane.showMessageDialog(panel6, "Error Update: " + e.getMessage());
         }
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        if(!com.mycompany.warehouse.system.service.AccessControl.admin(this))return;
-        int row=tableBarang.getSelectedRow();
-        if(row<0){JOptionPane.showMessageDialog(this,"Pilih barang dari tabel.");return;}
-        int id=Integer.parseInt(tableBarang.getValueAt(row,0).toString());
-        String reason=JOptionPane.showInputDialog(this,"Alasan penghapusan barang (riwayat tetap disimpan):");
+        if(!com.mycompany.warehouse.system.service.AccessControl.admin(panel6))return;
+        if(selectedId<0){JOptionPane.showMessageDialog(panel6,"Pilih barang dari tabel.");return;}
+        int id=selectedId;
+        String reason=JOptionPane.showInputDialog(panel6,"Alasan penghapusan barang (riwayat tetap disimpan):");
         if(reason==null)return;
         var actor=com.mycompany.warehouse.system.service.Session.getUser();
-        btnDelete.setEnabled(false);
+        setDeactivating(true);
         UiWorker.run(() -> {com.mycompany.warehouse.system.service.WorkflowService.INSTANCE.deactivateItem(actor,id,reason);return null;},v -> {
-            btnDelete.setEnabled(true);clearForm();JOptionPane.showMessageDialog(this,"Barang dinonaktifkan. Alasan tercatat di riwayat aktivitas.");
-        },ex -> {btnDelete.setEnabled(true);JOptionPane.showMessageDialog(this,ex.getMessage());});
+            setDeactivating(false);
+            clearForm();JOptionPane.showMessageDialog(this,"Barang dinonaktifkan. Alasan tercatat di riwayat aktivitas.");
+        }, ex -> {
+            setDeactivating(false);
+            JOptionPane.showMessageDialog(panel6, ex.getMessage());
+        });
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void tableBarangMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableBarangMouseClicked
+        if (evt != null && (!javax.swing.SwingUtilities.isLeftMouseButton(evt)
+                || tableBarang.rowAtPoint(evt.getPoint()) < 0)) return;
         int row = tableBarang.getSelectedRow();
         if (row == -1) {
             return;
@@ -1068,7 +1079,7 @@ private String generateKodeItem(Connection conn)
             }
         }, data -> {
             // Abaikan jika user sudah memilih baris lain / mereset form
-            if (data == null || selectedId != id) {
+            if (data == null || selectedId != id || panel6.isShowing()) {
                 return;
             }
             // 3. Set data ke Form Input
@@ -1081,14 +1092,13 @@ private String generateKodeItem(Connection conn)
             inputTinggi.setValue(data[6]);
             inputMinimumStok.setValue(data[7]);
 
-            // 4. ATUR STATUS TOMBOL
-            btnSimpan.setEnabled(false); // Mematikan tombol Simpan
-            btnEdit.setEnabled(true);    // Pastikan tombol Edit menyala
+            openEditor();
         }, e -> JOptionPane.showMessageDialog(this, "Error ambil data: " + e.getMessage()));
     }//GEN-LAST:event_tableBarangMouseClicked
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
-        clearForm(); 
+        popup.close();
+        resetFields();
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void inputKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_inputKategoriActionPerformed
@@ -1117,23 +1127,43 @@ private String generateKodeItem(Connection conn)
         }
     }//GEN-LAST:event_BNBarangActionPerformed
 
-private void clearForm() {
-    tableBarang.clearSelection();
-    inputNama.setText("");
-    inputSatuan.setText("");
-    inputKategori.setText("");
-    inputBerat.setValue(0);
-    inputPanjang.setValue(0);
-    inputLebar.setValue(0);
-    inputTinggi.setValue(0);
-    inputMinimumStok.setValue(0);
-    inputNama.requestFocus();
-    btnSimpan.setEnabled(true); // Mematikan tombol Simpan
-    selectedId = -1; // Reset ID pilihan
-       loadData(); // Refresh tabel
-}
+    private void openEditor() {
+        scroll10.getVerticalScrollBar().setValue(0);
+        btnSimpan.setVisible(selectedId < 0);
+        btnEdit.setVisible(selectedId >= 0);
+        btnDelete.setVisible(selectedId >= 0);
+        javax.swing.SwingUtilities.invokeLater(() -> inputNama.requestFocusInWindow());
+        popup.open(formTitleLabel.getText() + " - Barang");
+    }
+
+    private void setDeactivating(boolean busy) {
+        btnDelete.setEnabled(!busy);
+        btnReset.setEnabled(!busy);
+        btnSimpan.setEnabled(!busy);
+        btnEdit.setEnabled(!busy);
+    }
+
+    private void clearForm() {
+        popup.close();
+        resetFields();
+        loadData();
+    }
+
+    private void resetFields() {
+        tableBarang.clearSelection();
+        inputNama.setText("");
+        inputSatuan.setText("");
+        inputKategori.setText("");
+        inputBerat.setValue(0);
+        inputPanjang.setValue(0);
+        inputLebar.setValue(0);
+        inputTinggi.setValue(0);
+        inputMinimumStok.setValue(0);
+        selectedId = -1; // Reset ID pilihan
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addButton;
     private javax.swing.JPanel panel2;
     private javax.swing.JLabel label3;
     private javax.swing.JLabel label4;

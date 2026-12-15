@@ -5,6 +5,20 @@ import javax.swing.*;
 /** Behavior for editable forms. Does not create, move, restyle, or resize components. */
 final class DesignerSupport {
     private DesignerSupport() {}
+    static void bindRowEditor(JTable table, Runnable edit, boolean bindClick) {
+        if (bindClick) table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && table.rowAtPoint(event.getPoint()) >= 0
+                        && table.getSelectedRow() >= 0) edit.run();
+            }
+        });
+        table.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "editSelection");
+        table.getActionMap().put("editSelection", new AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent event) {
+                if (table.getSelectedRow() >= 0) edit.run();
+            }
+        });
+    }
     static void preserveColumnSettings(JTable table) {
         record Column(int width,int minimum,int maximum,boolean resizable) {}
         java.util.Map<String,Column> columns=new java.util.LinkedHashMap<>();

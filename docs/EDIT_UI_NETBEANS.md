@@ -36,11 +36,28 @@ Layout tampilan aktif sekarang disimpan dalam pasangan `.java` dan `.form`. Susu
 - `GridBagLayout` menempatkan input dan label. Pertahankan `Fill: Horizontal` dan `Weight X: 1` untuk kolom yang perlu melebar.
 - `GridLayout` menjaga kartu ringkasan dan kelompok tombol tetap seragam.
 - `JScrollPane` menampung formulir panjang atau tabel lebar; judul dan aksi tetap mudah dijangkau.
-- Tab dashboard dan transaksi merupakan `JTabbedPane` biasa dan dapat dipilih di Inspector.
+- Tab dashboard dan tab **Instruksi**, **Saldo Rak**, dan **Foto Bukti** di penugasan dapat dipilih di Inspector.
 
-Pada `WorkflowPanel`, `extraFieldsPanel` memakai **CardLayout** untuk pemasok, rak tujuan transfer, atau referensi PO. `detailsFieldsPanel` memiliki kartu rincian masuk dan keluar. Pilih kartu di Inspector untuk mengedit isinya. Nama kartu dipakai oleh logika pemilihan jenis transaksi; gunakan fasilitas refactoring bila perlu mengubah nama variabel.
+## Mengedit daftar dan pop-up
+
+Buka tab **Design** untuk mengubah daftar, pencarian, dan tombol tambah. Untuk mengedit pop-up, buka **Navigator > Other Components**, klik kanan panel yang diinginkan, lalu pilih **Design This Container**.
+
+- Pilih `panel6` di `BarangPanel`, `UserPanel`, `SupplierPanel`, atau `RakPanel` untuk form tambah dan ubah data master.
+- Pilih `taskPopup` di `WorkflowPanel` untuk form penugasan, pelaporan staf, dan verifikasi admin.
+- Atur `preferredSize` dan `minimumSize` pada panel pop-up. `EditorPopup` menyesuaikan jendela dengan area layar yang tersedia. Tombol tutup dan Esc menjalankan aksi Batal atau Kembali ke daftar.
+- Pilih `verificationBanner` atau `lowStockBanner` di `DashboardAdmin` untuk mengedit notifikasi. Tombol jenis laporan membuka daftar dengan filter menunggu verifikasi.
+
+Pada `WorkflowPanel`, `extraFieldsPanel` memakai **CardLayout** untuk pemasok, rak tujuan transfer, atau referensi PO. `detailsFieldsPanel` memiliki kartu rincian masuk dan keluar. Nama kartu digunakan oleh logika navigasi dan pemilihan jenis transaksi.
 
 Warna utama: biru `#2563EB`, header `#1E293B`, sidebar `#0F172A`, permukaan `#F8FAFC`, border `#CBD5E1`, hijau `#00996D`. Font utama Segoe UI 13; judul halaman 23 tebal, judul kartu 16 tebal.
+
+## Lebar tabel dan pembaruan data
+
+Pertahankan `autoResizeMode` pada `AUTO_RESIZE_ALL_COLUMNS` untuk tabel Pemasok, aktivitas, dan saldo rak. Di Pemasok, atur `preferredWidth` sebagai batas pengukuran isi untuk nama, email, kontak, dan alamat. Biarkan `maxWidth` empat kolom ini pada nilai default agar sisa ruang dibagi saat panel melebar. Kolom kode dan telepon tetap dibatasi. Bila isi lebih lebar dari area tabel, aplikasi mengaktifkan gulir horizontal. Arahkan kursor ke teks terpotong untuk melihat isi lengkapnya.
+
+`LiveRefresh.java` mengatur pembaruan di latar belakang. Dashboard, daftar penugasan, dan Pemantauan mengecek ID terakhir di `ws_events` tiap 500 ms. Saat ID berubah, aplikasi memuat data terbaru dengan filter yang sudah diterapkan. Aplikasi juga memeriksa ulang data tiap 3 detik untuk menangkap perubahan tanpa event baru. Daftar Data Master aktif diperiksa tiap 1 detik. Angka ini adalah interval pengecekan. Waktu tampil juga bergantung pada koneksi dan durasi query.
+
+Pemeriksaan berhenti sementara saat halaman disembunyikan, jendela diminimalkan, atau dialog modal sedang dibuka. Form yang sedang diisi tidak dimuat ulang. Untuk uji jendela Swing dengan database H2 terisolasi, jalankan `mvn package -Dwarehouse.preview=true -Dwarehouse.testDialogs=true`.
 
 ## Bagian dinamis tetap di Source
 
