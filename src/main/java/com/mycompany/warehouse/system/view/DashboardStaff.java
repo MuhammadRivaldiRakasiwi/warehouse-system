@@ -39,8 +39,7 @@ public class DashboardStaff extends javax.swing.JPanel {
 
     // Search dijalankan 350 ms setelah user berhenti mengetik (bukan per huruf)
     private final Debouncer searchDebouncer = new Debouncer(350, this::cariActivity);
-    // Nomor request terakhir: hasil query lama yang datang terlambat diabaikan
-    private int requestAktifitas = 0;
+    private final LiveRefresh.Query aktifitasQuery = new LiveRefresh.Query();
 
     private int currentPage = 1;
     private final int dataPerPage = 10;
@@ -64,12 +63,22 @@ public class DashboardStaff extends javax.swing.JPanel {
         TAktifitas.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS,java.util.List.of()));
         TableUtil.hideColumn(TAktifitas,0);
 
-        if(load){loadDataAktifitas();loadDataCount();}
+        if (load) {
+            loadDataAktifitas();
+            loadDataCount();
+            LiveRefresh.transactions(this, () -> {
+                loadDataCount(true);
+                loadDataAktifitas(true);
+            });
+        }
     }
 
-    /** Memuat angka kartu ringkasan (1 query, async). */
-    public final void loadDataCount() {
-        UiWorker.run(DashboardService::getStaffCounts, c -> {
+    private final LiveRefresh.Query countQuery = new LiveRefresh.Query();
+
+    public final void loadDataCount() { loadDataCount(false); }
+
+    private void loadDataCount(boolean automatic) {
+        countQuery.run(this, automatic, DashboardService::getStaffCounts, c -> {
             LTotalBarang.setText(String.valueOf(c.inventory()));
             LBarangMasuk.setText(String.valueOf(c.barangMasukHariIni()));
             LBarangKeluar.setText(String.valueOf(c.barangKeluarHariIni()));
@@ -78,40 +87,39 @@ public class DashboardStaff extends javax.swing.JPanel {
     }
 
     /** Memuat halaman aktifitas saat ini (async). */
-    public final void loadDataAktifitas() {
+    public final void loadDataAktifitas() { loadDataAktifitas(false); }
+
+    private void loadDataAktifitas(boolean automatic) {
         if (!TSearchActivity.getText().trim().isEmpty()) {
-            cariActivity();
+            cariActivity(automatic);
             return;
         }
-        final int request = ++requestAktifitas;
         final int page = currentPage;
-        UiWorker.run(
+        aktifitasQuery.run(TAktifitas, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM stock_history",
                         SELECT_AKTIFITAS + " ORDER BY sh.id DESC LIMIT ? OFFSET ?",
                         page, dataPerPage, MAP_AKTIFITAS),
                 result -> {
-                    if (request != requestAktifitas) {
-                        return;
-                    }
                     currentPage = result.page();
                     totalPage = result.totalPages();
                     tampilkanAktifitas(result.rows());
                     LPActivity.setText(TableUtil.pageLabel(currentPage, totalPage));
                     TableUtil.updatePagination(BPActivity, BNActivity, currentPage, totalPage);
                 },
-                e -> tampilkanError(request == requestAktifitas, e));
+                this::tampilkanError);
     }
 
-    private void cariActivity() {
+    private void cariActivity() { loadDataAktifitas(); }
+
+    private void cariActivity(boolean automatic) {
         String keyword = TSearchActivity.getText().trim();
         if (keyword.isEmpty()) {
             loadDataAktifitas();
             return;
         }
-        final int request = ++requestAktifitas;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        aktifitasQuery.run(TAktifitas, automatic,
                 () -> TableUtil.query(
                         SELECT_AKTIFITAS + """
                          WHERE sh.jenis_transaksi LIKE ?
@@ -122,25 +130,22 @@ public class DashboardStaff extends javax.swing.JPanel {
                         """,
                         MAP_AKTIFITAS, pola, pola, pola),
                 rows -> {
-                    if (request != requestAktifitas) {
-                        return;
-                    }
                     tampilkanAktifitas(rows);
                     LPActivity.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPActivity, BNActivity);
                 },
-                e -> tampilkanError(request == requestAktifitas, e));
+                this::tampilkanError);
     }
 
     private void tampilkanAktifitas(List<Object[]> rows) {
-        TAktifitas.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
-        TableUtil.hideColumn(TAktifitas, 0);
+        LiveRefresh.updateRows(TAktifitas, null, rows, () -> {
+            TAktifitas.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
+            TableUtil.hideColumn(TAktifitas, 0);
+        });
     }
 
-    private void tampilkanError(boolean masihRelevan, Exception e) {
-        if (masihRelevan) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-        }
+    private void tampilkanError(Exception e) {
+        JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -406,7 +411,7 @@ public class DashboardStaff extends javax.swing.JPanel {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         TAktifitas.setRowHeight(40);
-        TAktifitas.setAutoResizeMode(0);
+        TAktifitas.setAutoResizeMode(4);
         TAktifitas.setShowVerticalLines(false);
         TAktifitas.setShowHorizontalLines(true);
         TAktifitas.setSelectionBackground(new java.awt.Color(219, 234, 254));

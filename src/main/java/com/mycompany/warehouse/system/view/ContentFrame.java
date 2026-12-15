@@ -7,6 +7,7 @@ import com.mycompany.warehouse.system.service.DashboardService;
 import com.mycompany.warehouse.system.HistoryFrame;
 import com.mycompany.warehouse.system.model.User;
 import com.mycompany.warehouse.system.service.Session;
+import com.mycompany.warehouse.system.service.WorkflowService;
 import javax.swing.JOptionPane;
 import java.awt.CardLayout;
 import java.awt.Color; 
@@ -30,11 +31,9 @@ public class ContentFrame extends javax.swing.JFrame {
     private BarangPanel menuBarang;
     private UserPanel menuUser;
     private RakPanel menuLokasi;
-    private WorkflowPanel menuBarangMasuk;
-    private WorkflowPanel menuBarangKeluar;
+    private final java.util.Map<String, WorkflowPanel> workflows = new java.util.HashMap<>();
     private MonitoringPanel menuMonitoring;
     private SupplierPanel menuSupplier;
-    private WorkflowPanel menuTransferBarang;
 
     // 2. CONSTRUCTOR UTAMA
     public ContentFrame() {
@@ -96,7 +95,8 @@ public class ContentFrame extends javax.swing.JFrame {
     }
       // FUNGSI UNTUK MEMUAT DASHBOARD ADMIN
         private void loadDashboardAdmin() {   
-             DashboardAdmin dbAdmin = new DashboardAdmin();
+            DashboardAdmin dbAdmin = new DashboardAdmin();
+            dbAdmin.onVerification(kind -> openWorkflow(kind, true));
             panelContent.add(dbAdmin, "dashboardAdmin");
             CardLayout cl = (CardLayout) panelContent.getLayout();
             cl.show(panelContent, "dashboardAdmin");        
@@ -567,49 +567,38 @@ public class ContentFrame extends javax.swing.JFrame {
          setMenuColor(btnMBarang); 
     }//GEN-LAST:event_btnMBarangActionPerformed
 
-    private void btnMBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangMasukActionPerformed
+    private void openWorkflow(String kind, boolean pendingOnly) {
         if (!allowRole("admin", "staff")) return;
-        if (menuBarangMasuk == null) {
-            // Panel baru: constructor sudah memuat semua data (async)
-            menuBarangMasuk = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.MASUK);
-            panelContent.add(menuBarangMasuk, "cardBarangMasuk");
+        JButton menu = switch (kind) {
+            case WorkflowService.MASUK -> btnMBarangMasuk;
+            case WorkflowService.KELUAR -> btnMBarangKeluar;
+            case WorkflowService.TRANSFER -> btnMTransferBarang;
+            default -> throw new IllegalArgumentException("Jenis penugasan tidak dikenal");
+        };
+        WorkflowPanel workflow = workflows.get(kind);
+        if (workflow == null) {
+            workflow = new WorkflowPanel(Session.getUser(), kind, WorkflowService.INSTANCE, pendingOnly);
+            workflows.put(kind, workflow);
+            panelContent.add(workflow, kind);
+        } else if (pendingOnly) {
+            workflow.showPending();
         } else {
-            // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
-            menuBarangMasuk.refresh();
+            workflow.refresh();
         }
-        CardLayout cl = (CardLayout) panelContent.getLayout();
-        cl.show(panelContent, "cardBarangMasuk");
-        setMenuColor(btnMBarangMasuk);
+        ((CardLayout) panelContent.getLayout()).show(panelContent, kind);
+        setMenuColor(menu);
+    }
+
+    private void btnMBarangMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangMasukActionPerformed
+        openWorkflow(WorkflowService.MASUK, false);
     }//GEN-LAST:event_btnMBarangMasukActionPerformed
 
     private void btnMBarangKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMBarangKeluarActionPerformed
-        if (!allowRole("admin", "staff")) return;
-        if (menuBarangKeluar == null) {
-            // Panel baru: constructor sudah memuat semua data (async)
-            menuBarangKeluar = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.KELUAR);
-            panelContent.add(menuBarangKeluar, "cardBarangKeluar");
-        } else {
-            // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
-            menuBarangKeluar.refresh();
-        }
-        CardLayout cl = (CardLayout) panelContent.getLayout();
-        cl.show(panelContent, "cardBarangKeluar");
-        setMenuColor(btnMBarangKeluar);
+        openWorkflow(WorkflowService.KELUAR, false);
     }//GEN-LAST:event_btnMBarangKeluarActionPerformed
 
     private void btnMTransferBarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMTransferBarangActionPerformed
-        if (!allowRole("admin", "staff")) return;
-        if (menuTransferBarang == null) {
-            // Panel baru: constructor sudah memuat semua data (async)
-            menuTransferBarang = new WorkflowPanel(Session.getUser(), com.mycompany.warehouse.system.service.WorkflowService.TRANSFER);
-            panelContent.add(menuTransferBarang, "cardTransferBarang");
-        } else {
-            // Panel sudah ada: muat ulang nomor, dropdown, dan tabel (async)
-            menuTransferBarang.refresh();
-        }
-        CardLayout cl = (CardLayout) panelContent.getLayout();
-        cl.show(panelContent, "cardTransferBarang");
-        setMenuColor(btnMTransferBarang);
+        openWorkflow(WorkflowService.TRANSFER, false);
     }//GEN-LAST:event_btnMTransferBarangActionPerformed
 
     private void btnMSupplierActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMSupplierActionPerformed

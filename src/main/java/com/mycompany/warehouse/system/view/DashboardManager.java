@@ -71,9 +71,8 @@ public static DashboardManager instance;
     private final Debouncer searchActivityDebouncer = new Debouncer(350, this::cariActivity);
     private final Debouncer searchInventoryDebouncer = new Debouncer(350, this::cariInventory);
 
-    // Nomor request terakhir per tabel: hasil query lama yang datang terlambat diabaikan
-    private int requestActivity = 0;
-    private int requestInventory = 0;
+    private final LiveRefresh.Query activityQuery = new LiveRefresh.Query();
+    private final LiveRefresh.Query inventoryQuery = new LiveRefresh.Query();
 
 //--------ACTIVITY------------
 private int currentPageActivity = 1;
@@ -109,12 +108,24 @@ private int totalPageInventory = 0;
         TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY,java.util.List.of()));
         TableUtil.hideColumn(TActivity,0);TableUtil.hideColumn(TInventory,0);
 
-        if(load){loadDataCount();loadDataInventory();loadDataAktifitas();}
+        if (load) {
+            loadDataCount();
+            loadDataInventory();
+            loadDataAktifitas();
+            LiveRefresh.transactions(this, () -> {
+                loadDataCount(true);
+                loadDataAktifitas(true);
+                loadDataInventory(true);
+            });
+        }
     }
 
-    /** Memuat angka kartu ringkasan (1 query, async). */
-    public final void loadDataCount() {
-        UiWorker.run(DashboardService::getManagerCounts, c -> {
+    private final LiveRefresh.Query countQuery = new LiveRefresh.Query();
+
+    public final void loadDataCount() { loadDataCount(false); }
+
+    private void loadDataCount(boolean automatic) {
+        countQuery.run(this, automatic, DashboardService::getManagerCounts, c -> {
             LInventory.setText(String.valueOf(c.inventory()));
             LBarangMasuk.setText(String.valueOf(c.barangMasuk()));
             LBarangKeluar.setText(String.valueOf(c.barangKeluar()));
@@ -122,40 +133,39 @@ private int totalPageInventory = 0;
     }
 
     /** Memuat halaman aktifitas saat ini (async). */
-    public final void loadDataAktifitas() {
+    public final void loadDataAktifitas() { loadDataAktifitas(false); }
+
+    private void loadDataAktifitas(boolean automatic) {
         if (!txtSearchActivity.getText().trim().isEmpty()) {
-            cariActivity();
+            cariActivity(automatic);
             return;
         }
-        final int request = ++requestActivity;
         final int page = currentPageActivity;
-        UiWorker.run(
+        activityQuery.run(TActivity, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM stock_history",
                         SELECT_AKTIFITAS + " ORDER BY sh.id DESC LIMIT ? OFFSET ?",
                         page, dataPerPageActivity, MAP_AKTIFITAS),
                 result -> {
-                    if (request != requestActivity) {
-                        return;
-                    }
                     currentPageActivity = result.page();
                     totalPageActivity = result.totalPages();
                     tampilkanAktifitas(result.rows());
                     LPActivity.setText(TableUtil.pageLabel(currentPageActivity, totalPageActivity));
                     TableUtil.updatePagination(BPActivity, BNActivity, currentPageActivity, totalPageActivity);
                 },
-                e -> tampilkanError(request == requestActivity, e));
+                this::tampilkanError);
     }
 
-    private void cariActivity() {
+    private void cariActivity() { loadDataAktifitas(); }
+
+    private void cariActivity(boolean automatic) {
         String keyword = txtSearchActivity.getText().trim();
         if (keyword.isEmpty()) {
             loadDataAktifitas();
             return;
         }
-        final int request = ++requestActivity;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        activityQuery.run(TActivity, automatic,
                 () -> TableUtil.query(
                         SELECT_AKTIFITAS + """
                          WHERE sh.jenis_transaksi LIKE ?
@@ -166,39 +176,30 @@ private int totalPageInventory = 0;
                         """,
                         MAP_AKTIFITAS, pola, pola, pola),
                 rows -> {
-                    if (request != requestActivity) {
-                        return;
-                    }
                     tampilkanAktifitas(rows);
                     LPActivity.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPActivity, BNActivity);
                 },
-                e -> tampilkanError(request == requestActivity, e));
+                this::tampilkanError);
     }
 
     private void tampilkanAktifitas(List<Object[]> rows) {
-        TActivity.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
-        TableUtil.hideColumn(TActivity, 0);
-
-        // Atur ukuran kolom panjang (Waktu Transaksi & Nama Item)
-        TActivity.getColumnModel().getColumn(1).setPreferredWidth(145); // waktu_transaksi
-        TActivity.getColumnModel().getColumn(3).setPreferredWidth(150); // nama_item
-        // Kolom pendek agar sama rata (Jenis Transaksi, Stock Sebelum, Stock Sesudah)
-        TActivity.getColumnModel().getColumn(2).setPreferredWidth(85);  // jenis_transaksi
-        TActivity.getColumnModel().getColumn(5).setPreferredWidth(85);  // stock_sebelum
-        TActivity.getColumnModel().getColumn(6).setPreferredWidth(85);  // stock_sesudah
-        TActivity.getColumnModel().getColumn(4).setPreferredWidth(100); // kode_lokasi
+        LiveRefresh.updateRows(TActivity, null, rows, () -> {
+            TActivity.setModel(TableUtil.readOnlyModel(KOLOM_AKTIFITAS, rows));
+            TableUtil.hideColumn(TActivity, 0);
+        });
     }
 
     /** Memuat halaman inventory saat ini (async, dengan pagination). */
-    public final void loadDataInventory() {
+    public final void loadDataInventory() { loadDataInventory(false); }
+
+    private void loadDataInventory(boolean automatic) {
         if (!txtSearchInventory.getText().trim().isEmpty()) {
-            cariInventory();
+            cariInventory(automatic);
             return;
         }
-        final int request = ++requestInventory;
         final int page = currentPageInventory;
-        UiWorker.run(
+        inventoryQuery.run(TInventory, automatic,
                 () -> TableUtil.queryPage(
                         "SELECT COUNT(*) FROM inventory sh "
                         + "INNER JOIN items i ON sh.item_id = i.id "
@@ -206,27 +207,25 @@ private int totalPageInventory = 0;
                         SELECT_INVENTORY + " ORDER BY sh.id DESC LIMIT ? OFFSET ?",
                         page, dataPerPageInventory, MAP_INVENTORY),
                 result -> {
-                    if (request != requestInventory) {
-                        return;
-                    }
                     currentPageInventory = result.page();
                     totalPageInventory = result.totalPages();
                     tampilkanInventory(result.rows());
                     LPInventory.setText(TableUtil.pageLabel(currentPageInventory, totalPageInventory));
                     TableUtil.updatePagination(BPInventory, BNInventory, currentPageInventory, totalPageInventory);
                 },
-                e -> tampilkanError(request == requestInventory, e));
+                this::tampilkanError);
     }
 
-    private void cariInventory() {
+    private void cariInventory() { loadDataInventory(); }
+
+    private void cariInventory(boolean automatic) {
         String keyword = txtSearchInventory.getText().trim();
         if (keyword.isEmpty()) {
             loadDataInventory();
             return;
         }
-        final int request = ++requestInventory;
         final String pola = TableUtil.like(keyword);
-        UiWorker.run(
+        inventoryQuery.run(TInventory, automatic,
                 () -> TableUtil.query(
                         SELECT_INVENTORY + """
                          WHERE i.nama_item LIKE ?
@@ -236,25 +235,22 @@ private int totalPageInventory = 0;
                         """,
                         MAP_INVENTORY, pola, pola),
                 rows -> {
-                    if (request != requestInventory) {
-                        return;
-                    }
                     tampilkanInventory(rows);
                     LPInventory.setText("Hasil pencarian: " + rows.size());
                     TableUtil.disablePagination(BPInventory, BNInventory);
                 },
-                e -> tampilkanError(request == requestInventory, e));
+                this::tampilkanError);
     }
 
     private void tampilkanInventory(List<Object[]> rows) {
-        TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY, rows));
-        TableUtil.hideColumn(TInventory, 0);
+        LiveRefresh.updateRows(TInventory, null, rows, () -> {
+            TInventory.setModel(TableUtil.readOnlyModel(KOLOM_INVENTORY, rows));
+            TableUtil.hideColumn(TInventory, 0);
+        });
     }
 
-    private void tampilkanError(boolean masihRelevan, Exception e) {
-        if (masihRelevan) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-        }
+    private void tampilkanError(Exception e) {
+        JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
     }
 
     /**
@@ -719,7 +715,7 @@ private int totalPageInventory = 0;
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         TActivity.setRowHeight(40);
-        TActivity.setAutoResizeMode(0);
+        TActivity.setAutoResizeMode(4);
         TActivity.setShowVerticalLines(false);
         TActivity.setShowHorizontalLines(true);
         TActivity.setSelectionBackground(new java.awt.Color(219, 234, 254));

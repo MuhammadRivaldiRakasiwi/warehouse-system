@@ -698,6 +698,16 @@ public final class WorkflowService {
                 r.getString("po_reference"),r.getInt("destination_location_id"),r.getBoolean("stock_deducted"));
     }
 
+    /** Non-sensitive change marker committed with stock and task operations. */
+    public long lastEventId() throws SQLException {
+        initialize();
+        try (Connection connection = connections.open();
+             PreparedStatement statement = connection.prepareStatement("SELECT MAX(id) FROM ws_events");
+             ResultSet rows = statement.executeQuery()) {
+            return rows.next() ? rows.getLong(1) : 0L;
+        }
+    }
+
     public List<Task> tasks(User actor, String kind, String status, String keyword) throws SQLException {
         initialize();
         try (Connection c = connections.open()) {
